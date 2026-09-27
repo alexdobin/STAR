@@ -16,7 +16,9 @@ intScore stitchAlignToTranscript(uint rAend, uint gAend, uint rBstart, uint gBst
     int Score=0;
 
     if (sjAB!=((uint) -1) && trA->exons[trA->nExons-1][EX_sjA]==sjAB \
-            && trA->exons[trA->nExons-1][EX_iFrag]==iFragB && rBstart==rAend+1 && gAend+1<gBstart ) {//simple stitching if junction belongs to a database
+            && trA->exons[trA->nExons-1][EX_iFrag]==iFragB && rBstart==rAend+1 && gAend+1<gBstart \
+            && trA->exons[trA->nExons-1][EX_G]+trA->exons[trA->nExons-1][EX_L]==mapGen.sjDstart[sjAB]+mapGen.sjdbOverhang \
+            && gBstart==mapGen.sjAstart[sjAB] ) {//simple stitching if junction belongs to a database: A has to end at its donor, B has to start at its acceptor (#2695)
         if (mapGen.sjdbMotif[sjAB]==0 && (L<=mapGen.sjdbShiftRight[sjAB] || trA->exons[trA->nExons-1][EX_L]<=mapGen.sjdbShiftLeft[sjAB]) ) {
             return -1000006; //too large repeats around non-canonical junction
         };
