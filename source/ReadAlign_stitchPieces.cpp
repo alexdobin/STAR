@@ -231,9 +231,12 @@ for (uint iW=0;iW<nW;iW++) {
     } else {//merge pieces that are adjacent in R- and G-spaces	
         uint ia1=0;
         for (uint ia=1; ia<nWA[iW]; ia++) {
+            uint sjA1=WA[iW][ia1][WA_sjA];
+            bool sjDonor1 = sjA1!=((uint) -1) && WA[iW][ia1][WA_gStart]+WA[iW][ia1][WA_Length]==mapGen.sjDstart[sjA1]+mapGen.sjdbOverhang; //ia1 is the donor piece of an sjdb junction
             if ( WA[iW][ia][WA_rStart] == (WA[iW][ia1][WA_rStart]+WA[iW][ia1][WA_Length]) \
               && WA[iW][ia][WA_gStart] == (WA[iW][ia1][WA_gStart]+WA[iW][ia1][WA_Length]) \
-              && WA[iW][ia][WA_iFrag]  ==  WA[iW][ia1][WA_iFrag]     ) {//merge
+              && WA[iW][ia][WA_iFrag]  ==  WA[iW][ia1][WA_iFrag] \
+              && !sjDonor1 ) {//merge. A donor piece is not extended: the merged piece would keep its sjA without ending at the sjdb donor (#2695)
 
                 WA[iW][ia1][WA_Length] += WA[iW][ia][WA_Length];
                 WA[iW][ia1][WA_Anchor]=max(WA[iW][ia1][WA_Anchor],WA[iW][ia][WA_Anchor]);
