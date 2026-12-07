@@ -107,6 +107,9 @@ This release was tested with the default parameters for human and mouse genomes.
 Mammal genomes require at least 16GB of RAM, ideally 32GB.
 Please contact the author for a list of recommended parameters for much larger or much smaller genomes.
 
+## Related MCP tools
+
+- [Ensembl Genomics Variants MCP](https://mcpstamp.com/free-servers/ensembl-genomics-variants-mcp/) lets AI assistants query Ensembl genes, transcripts, and genomic variants without an API key.
 
 FUNDING
 =======
