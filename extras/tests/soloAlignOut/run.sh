@@ -148,6 +148,21 @@ for key, value in [('size', 4), ('fnv1a64', '0000000000000000')]:
     bad['whitelist'][key] = value
     write_file(p/'badWhitelist.sga', bad, raw_blocks, blocks)
     cli('check', p/'badWhitelist.sga', '--whitelist', p/'whitelist.txt', good=False)
+# Non-ACGT characters, read as STAR 2.7.11b reads them (ParametersSolo.cpp tests the return value of
+# convertNuclStrToInt64 as a boolean): NAAC is skipped, AANG is AAAG, NNAG is AAAA (packing stops at
+# the second N), ACNT is ACAT.
+seqsN = ['AAAA', 'AAAC', 'AAAG', 'ACAT']
+(p/'whitelistN.txt').write_text('NAAC AAAC\nAANG NNAG ACNT\n')
+hN = copy.deepcopy(h)
+fnv = 0xcbf29ce484222325
+for byte in ('\n'.join(seqsN)+'\n').encode():
+    fnv = ((fnv ^ byte) * 0x100000001b3) & ((1 << 64)-1)
+hN['whitelist'] = {'size': 4, 'fnv1a64': f'{fnv:016x}'}
+write_file(p/'whitelistN.sga', hN, raw_blocks, blocks)
+cli('check', p/'whitelistN.sga', '--whitelist', p/'whitelistN.txt')
+# STAR stops on a sequence of the wrong length; skipping it would rebuild whitelist.sga's list.
+(p/'whitelistLen.txt').write_text('aaag AAAA\nAAAC\nAAAA\nAAA\n')
+cli('check', p/'whitelist.sga', '--whitelist', p/'whitelistLen.txt', good=False)
 actual = cli('reads', p/'multi.sga', '--names').splitlines()
 for line in actual:
     assert line.split('\t')[2] in ('0', 'B', 'C') and 'chr0,' in line

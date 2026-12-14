@@ -103,6 +103,12 @@ A barcode is stored as its 0-based index in the whitelist as STAR processes it: 
 `barcodes.tsv`. The header records the whitelist files, the number of barcodes and a checksum of
 the processed list (section 4), so a reader can verify that it rebuilt the same list.
 
+Sequences with non-ACGT characters are packed as STAR 2.7.11b packs them (`ParametersSolo.cpp`
+tests the return value of `convertNuclStrToInt64`, the position of the non-ACGT character, as a
+boolean): a sequence is skipped only when its one non-ACGT character is the first; one later
+non-ACGT character is packed as A; packing stops at a second one, keeping the value of the
+characters before it. A sequence of the wrong length stops STAR.
+
 ### 3.4 Runs
 
 Runs are numbered 0 … R−1 in the order of the files in `--readFilesIn`. A file with R = 1 is a

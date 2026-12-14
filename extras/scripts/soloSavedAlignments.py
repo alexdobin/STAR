@@ -60,17 +60,29 @@ def whitelist(path, header):
         return None
     packed = set()
     length = header.get('solo', {}).get('cbLen')
-    with open(path, encoding='ascii') as stream:
+    code = {c: i for i, c in enumerate(b'ACGT')}
+    code.update({c: i for i, c in enumerate(b'acgt')})
+    with open(path, 'rb') as stream:
         for line in stream:
-            for token in line.split():
-                seq = token.upper()  # STAR accepts either case and whitespace-delimited tokens.
+            for token in line.split():  # whitespace-delimited bytes, as STAR's >> reads them
                 if length is None:
-                    length = len(seq)
-                require(len(seq) == length and all(c in 'ACGT' for c in seq), 'invalid whitelist sequence')
-                value = 0
-                for c in seq:
-                    value = (value << 2) | 'ACGT'.index(c)
-                packed.add(value)
+                    length = len(token)
+                require(len(token) == length, 'invalid whitelist sequence')
+                # STAR 2.7.11b (ParametersSolo.cpp) tests convertNuclStrToInt64's return value, the
+                # position of the non-ACGT character, as a boolean: a sequence is skipped only when its
+                # one non-ACGT character is the first; one later non-ACGT character is packed as A;
+                # packing stops at a second one, keeping the value of the characters before it.
+                value, first = 0, -1
+                for i, c in enumerate(token):
+                    nt = code.get(c, 4)
+                    if nt == 4:
+                        if first >= 0:
+                            first = -2
+                            break
+                        first, nt = i, 0
+                    value = (value << 2) | nt
+                if first != 0:
+                    packed.add(value)
     require(packed, 'empty whitelist')
     sequences = [sequence(v, length) for v in sorted(packed)]
     h = 0xcbf29ce484222325
