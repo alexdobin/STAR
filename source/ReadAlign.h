@@ -19,6 +19,8 @@
 #include <time.h>
 #include <random>
 
+class SoloAlignOutChunk;
+
 class ReadAlign {
     public:
         ReadAlign (Parameters& Pin, Genome &genomeIn, Transcriptome *TrIn, int iChunk);//allocate arrays
@@ -81,6 +83,8 @@ class ReadAlign {
         ChimericDetection *chimDet;
         void peOverlapChimericSEtoPE(const Transcript *seTrIn1, const Transcript *seTrIn2, Transcript *peTrOut1, Transcript *peTrOut2);
 
+        SoloAlignOutChunk *soloAlignOut;
+        void soloAlignRecord();
         SoloRead *soloRead; //counts reads per CB per and outputs CB/UMI/gene into file, per thread
         
         SpliceGraph *splGraph;

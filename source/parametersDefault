@@ -913,6 +913,12 @@ soloCellReadStats           None
     string:                 Output reads statistics for each CB
                             Standard    ... standard output
 
+soloOutAlign                None
+    string:                 output of the alignments of all reads with a corrected whitelist cell barcode, for re-counting without re-mapping
+                            None        ... no output
+                            Grouped     ... file Aligned.grouped.sga in the --soloOutFileNames directory: alignments grouped by cell barcode, UMI, run (input file) and read, compressed. Format: docs/STARsolo_savedAlignments.md
+                                            Requires --soloType CB_UMI_Simple with a whitelist and a separate barcode read after a single cDNA read
+
 #####UnderDevelopment_begin : not supported - do not use
 soloClusterCBfile           -
     string:                 file containing the cluster information for cell barcodes, two columns: CB cluster_index. Only used with --soloFeatures Transcript3p

@@ -97,6 +97,7 @@ ReadAlign::ReadAlign (Parameters& Pin, Genome &genomeIn, Transcriptome *TrIn, in
     chimDet = new ChimericDetection(P, trAll, nWinTr, Read1, mapGen, chunkOutChimJunction, this);
     
     //solo
+    soloAlignOut = NULL;
     soloRead = new SoloRead (P, iChunk);
     
     //clipping

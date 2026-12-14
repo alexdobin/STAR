@@ -1,6 +1,8 @@
 #include "Solo.h"
+#include "SoloAlignOut.h"
 #include "TimeFunctions.h"
 #include "streamFuns.h"
+#include <thread>
 
 Solo::Solo(ReadAlignChunk **RAchunkIn, Parameters &Pin, Transcriptome &inTrans)
                        :  RAchunk(RAchunkIn), P(Pin), Trans(inTrans), pSolo(P.pSolo)
@@ -74,7 +76,18 @@ void Solo::processAndOutput()
     if (pSolo.type==pSolo.SoloTypes::CB_samTagOut)
         return;
 
-    {//process all features
+    unique_ptr<SoloAlignOut> alignOut;
+    std::thread alignOutThread;
+    if (pSolo.alignOut.yes) {
+        // Grouped output requires CB_UMI_Simple with a whitelist: counting only reads readBarSum.
+        *P.inOut->logStdOut << timeMonthDayTime() << " ..... started writing saved alignments (in parallel with Solo counting)" << endl;
+        P.inOut->logMain << timeMonthDayTime() << " ..... started writing saved alignments (in parallel with Solo counting)" << endl;
+        alignOut=unique_ptr<SoloAlignOut>(new SoloAlignOut(P, RAchunk, *readBarSum));
+        alignOut->prepare();
+        alignOutThread=std::thread(&SoloAlignOut::write, alignOut.get());
+    }
+
+    try {//process all features
         *P.inOut->logStdOut << timeMonthDayTime() << " ..... started Solo counting\n" <<flush;
         P.inOut->logMain    << timeMonthDayTime() << " ..... started Solo counting\n" <<flush;
 
@@ -87,5 +100,14 @@ void Solo::processAndOutput()
 
         *P.inOut->logStdOut << timeMonthDayTime() << " ..... finished Solo counting\n" <<flush;
         P.inOut->logMain    << timeMonthDayTime() << " ..... finished Solo counting\n" <<flush;
-    };
+    } catch (...) {
+        if (alignOutThread.joinable()) alignOutThread.join();
+        throw;
+    }
+    if (alignOutThread.joinable()) {
+        alignOutThread.join();
+        alignOut->finish();
+        *P.inOut->logStdOut << timeMonthDayTime() << " ..... finished writing saved alignments" << endl;
+        P.inOut->logMain << timeMonthDayTime() << " ..... finished writing saved alignments" << endl;
+    }
 };

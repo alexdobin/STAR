@@ -3,6 +3,7 @@
 #include "SoloCommon.h"
 #include "SoloFeature.h"
 #include "soloInputFeatureUMI.h"
+#include "SoloCBresolve.h"
 #include "serviceFuns.cpp"
 
 void SoloReadFeature::inputRecords(uint32 **cbP, uint32 cbPstride, vector<uint32> &cbReadCountTotal, vector<readInfoStruct> &readInfo, SoloReadFlagClass &readFlagCounts,
@@ -17,7 +18,9 @@ void SoloReadFeature::inputRecords(uint32 **cbP, uint32 cbPstride, vector<uint32
     int32 cbmatch;
     int64 cb;
     vector<uint32> trIdDist;
-    
+    vector<uint32> cbCandInd; //candidate CBs and their qualities for multiple WL matches
+    vector<char>   cbCandQual;
+
     uint64 nReadsIn = 0;
 
     while (soloInputFeatureUMI(streamReads, featureType, readIndexYes, P.sjAll, iread, cbmatch, feature, umi, trIdDist, readFlagCounts)) {
@@ -35,10 +38,14 @@ void SoloReadFeature::inputRecords(uint32 **cbP, uint32 cbPstride, vector<uint32
         if (cbmatch<=1) {//single match
             *streamReads >> cb;
 
-            if ( pSolo.CBmatchWL.oneExact && cbmatch==1 && cbReadCountTotal[cb]==0 ) {//single 1MM match, no exact matches to this CB
-                noMMtoWLwithoutExact = true;
+            if ( pSolo.cbWLyes ) {//resolve with the shared rule: rejects a single 1MM match to a CB without exact matches
+                uint32 cbIn = (uint32) cb;
+                cb = soloResolveCB(pSolo, cbReadCountTotal, cbmatch, &cbIn, NULL);
+                if ( cb < 0 ) //single 1MM match, no exact matches to this CB
+                    noMMtoWLwithoutExact = true;
+            };
 
-            } else {
+            if ( !noMMtoWLwithoutExact ) {
 
                 if (!pSolo.cbWLyes) {//if no-WL, the full cbInteger was recorded - now has to be placed in order
                     cb=binarySearchExact<uintCB>(cb, pSolo.cbWL.data(), pSolo.cbWLsize);
@@ -66,28 +73,13 @@ void SoloReadFeature::inputRecords(uint32 **cbP, uint32 cbPstride, vector<uint32
             };
 
         } else {//multiple matches
-            #ifdef MATCH_CellRanger
-            double ptot=0.0, pmax=0.0, pin;
-            #else
-            float ptot=0.0, pmax=0.0, pin;
-            #endif
-
+            cbCandInd.resize(cbmatch);
+            cbCandQual.resize(cbmatch);
             for (uint32 ii=0; ii<(uint32)cbmatch; ii++) {
-                uint32 cbin;
-                char  qin;
-                *streamReads >> cbin >> qin;
-                if (cbReadCountTotal[cbin]>0) {//otherwise this cbin does not work
-                    qin -= pSolo.QSbase;
-                    qin = qin < pSolo.QSmax ? qin : pSolo.QSmax;
-                    pin=cbReadCountTotal[cbin]*std::pow(10.0,-qin/10.0);
-                    ptot+=pin;
-                    if (pin>pmax) {
-                        cb=cbin;
-                        pmax=pin;
-                    };
-                };
+                *streamReads >> cbCandInd[ii] >> cbCandQual[ii];
             };
-            if (ptot>0.0 && pmax>=pSolo.cbMinP*ptot) {
+            cb = soloResolveCB(pSolo, cbReadCountTotal, cbmatch, cbCandInd.data(), cbCandQual.data());
+            if (cb >= 0) {
                 //record feature single-number feature
                 if (featGood) {
                     readIsCounted = true;

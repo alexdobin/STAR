@@ -135,6 +135,12 @@ int main(int argInN, char *argIn[])
     Genome genomeMain(P, P.pGe);
     genomeMain.genomeLoad();
 
+    if (P.pSolo.alignOut.yes && (P.pGe.transform.type != 0 || P.pGe.gType == 101)) {//saved alignments need the plain genome coordinates
+        exitWithError("EXITING because of fatal PARAMETERS error: --soloOutAlign Grouped requires a genome generated without transformation (--genomeTransformType None) and not a SuperTranscriptome\n"
+                      "SOLUTION: use such a genome index, or run with --soloOutAlign None\n",
+                      std::cerr, P.inOut->logMain, EXIT_CODE_PARAMETER, P);
+    };
+
     if (P.pGe.transform.outYes) {
         genomeMain.Var = new Variation(P, genomeMain.chrStart, genomeMain.chrNameIndex, false);//no variation for mapGen, only for genOut
         genomeMain.genomeOut.g->Var = new Variation(P, genomeMain.genomeOut.g->chrStart, genomeMain.genomeOut.g->chrNameIndex, P.var.yes);

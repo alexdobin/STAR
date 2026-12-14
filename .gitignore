@@ -22,3 +22,9 @@ source/STAR
 *.pbxproj
 *.plist
 *.xcuserstate
+
+# Saved-alignment format build products
+source/parametersDefault.xxd
+source/zstd/lib/libzstd.a
+source/zstd/lib/obj/
+extras/tests/soloAlignOut/encodeTest

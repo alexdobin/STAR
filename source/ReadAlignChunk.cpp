@@ -1,4 +1,5 @@
 #include "ReadAlignChunk.h"
+#include "SoloAlignOut.h"
 #include <pthread.h>
 #include "ErrorWarning.h"
 
@@ -14,6 +15,9 @@ ReadAlignChunk::ReadAlignChunk(Parameters& Pin, Genome &genomeIn, Transcriptome 
     };
 
     RA = new ReadAlign(P, mapGen, chunkTr, iChunk);//new local copy of RA for each chunk
+
+    if (P.pSolo.yes && P.pSolo.alignOut.yes)
+        RA->soloAlignOut = new SoloAlignOutChunk(P, iChunk);
 
     RA->iRead=0;
 

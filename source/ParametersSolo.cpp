@@ -21,6 +21,18 @@ void ParametersSolo::initialize(Parameters *pPin)
     
     //constants - may turn into parameters in the future
     redistrReadsNfiles = 3*pP->runThreadN;
+
+    //////////////////////////////////////////////////////////////////////////////////////////////////////
+    ///////////////////////////////--soloOutAlign: value; the other checks are at the end of this function and in STAR.cpp after genome loading
+    if (alignOut.type=="None") {
+        alignOut.yes=false;
+    } else if (alignOut.type=="Grouped") {
+        alignOut.yes=true;
+    } else {
+        exitWithError("EXITING because of fatal PARAMETERS error: unrecognized option in --soloOutAlign " + alignOut.type
+                      + "\nSOLUTION: use allowed options: None OR Grouped\n",
+                      std::cerr, pP->inOut->logMain, EXIT_CODE_PARAMETER, *pP);
+    };
     
     //////////////////////////////////////////////////////////////////////////////////////////////////////
     ///////////////////////////////--soloType
@@ -44,6 +56,10 @@ void ParametersSolo::initialize(Parameters *pPin)
         type = SoloTypes::None;
         yes = false;
         samAttrYes = false;     
+        if (alignOut.yes)
+            exitWithError("EXITING because of fatal PARAMETERS error: --soloOutAlign Grouped requires --soloType CB_UMI_Simple\n"
+                          "SOLUTION: use --soloType CB_UMI_Simple, or --soloOutAlign None\n",
+                          std::cerr, pP->inOut->logMain, EXIT_CODE_PARAMETER, *pP);
         return;        
     } else if (typeStr=="CB_UMI_Simple" || typeStr=="Droplet") {
         type=SoloTypes::CB_UMI_Simple;        
@@ -489,6 +505,26 @@ void ParametersSolo::initialize(Parameters *pPin)
         readIndexYes[SoloFeatureTypes::GeneFull]=true;
         readIndexYes[SoloFeatureTypes::GeneFull_Ex50pAS]=true;
         readIndexYes[SoloFeatureTypes::GeneFull_ExonOverIntron]=true;
+    };
+
+    //////////////////////////////////////////////////////////////////////////////////////////////
+    /////////////////////////////////////////////// saved alignments: --soloOutAlign Grouped
+    if (alignOut.yes) {
+        string errSol = "SOLUTION: run with --soloOutAlign None, or see docs/STARsolo_savedAlignments.md for the supported options\n";
+        #ifdef COMPILE_FOR_LONG_READS
+            exitWithError("EXITING because of fatal PARAMETERS error: --soloOutAlign Grouped is not supported by STARlong\n" + errSol,
+                          std::cerr, pP->inOut->logMain, EXIT_CODE_PARAMETER, *pP);
+        #endif
+        if (type != SoloTypes::CB_UMI_Simple)
+            exitWithError("EXITING because of fatal PARAMETERS error: --soloOutAlign Grouped requires --soloType CB_UMI_Simple, not --soloType " + typeStr + "\n" + errSol,
+                          std::cerr, pP->inOut->logMain, EXIT_CODE_PARAMETER, *pP);
+        if (!cbWLyes)
+            exitWithError("EXITING because of fatal PARAMETERS error: --soloOutAlign Grouped requires a cell barcode whitelist (--soloCBwhitelist)\n" + errSol,
+                          std::cerr, pP->inOut->logMain, EXIT_CODE_PARAMETER, *pP);
+        if (pP->readFilesTypeN == 10 || barcodeReadIn != 0 || pP->readNmates != 1)
+            exitWithError("EXITING because of fatal PARAMETERS error: --soloOutAlign Grouped requires FASTQ input with one cDNA read followed by a separate barcode read (--soloBarcodeMate 0)\n" + errSol,
+                          std::cerr, pP->inOut->logMain, EXIT_CODE_PARAMETER, *pP);
+        alignOut.fileName = pP->outFileNamePrefix + outFileNames[0] + "Aligned.grouped.sga";
     };
 };
 

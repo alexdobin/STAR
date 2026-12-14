@@ -210,6 +210,13 @@ public:
         bool yes=false;
     } readStats;
 
+    //saved alignments, --soloOutAlign
+    struct {
+        string type; //input parameter
+        bool yes=false;
+        string fileName; //full path of the output file
+    } alignOut;
+
     void initialize(Parameters *pPin);
     void umiSwapHalves(uint32 &umi);
     void complexWLstrings();
