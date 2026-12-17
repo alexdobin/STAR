@@ -9,10 +9,15 @@
 
 void createDirectory(const string dirPathIn, const mode_t dirPerm, const string dirParameter, Parameters &P)
 {
+    createDirectory(dirPathIn, dirPerm, dirParameter, P, P.inOut->logMain);
+};
+
+void createDirectory(const string dirPathIn, const mode_t dirPerm, const string dirParameter, Parameters &P, ostream &logOut)
+{
 	string dirPath = dirPathIn.substr(0,dirPathIn.find_last_of('/')+1);
 	if (mkdir(dirPath.c_str(), dirPerm) == -1) {
 		if ( errno == EEXIST ) {//directory exists
-			P.inOut->logMain << dirParameter << " directory exists and will be overwritten: " << dirPath <<std::endl;
+			logOut << dirParameter << " directory exists and will be overwritten: " << dirPath <<std::endl;
 		} else {//other error
 			//will try to create parent directories
 			size_t i1=dirPath.find_first_of('/',1);
@@ -29,10 +34,10 @@ void createDirectory(const string dirPathIn, const mode_t dirPerm, const string 
 				};
 				i1=dirPath.find_first_of('/',i1+1);
 			};
-			P.inOut->logMain << dirParameter << " directory and its parents created: " << dirPath <<std::endl;
+			logOut << dirParameter << " directory and its parents created: " << dirPath <<std::endl;
 		};
     } else {
-    	P.inOut->logMain << dirParameter << " directory created: " << dirPath <<std::endl;
+        logOut << dirParameter << " directory created: " << dirPath <<std::endl;
     };
 };
 

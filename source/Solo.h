@@ -13,6 +13,8 @@ private:
     ReadAlignChunk **RAchunk;
     Parameters &P;
     Transcriptome &Trans;
+    bool featuresParallelYes();
+    void countFeaturesParallel();
 
 public:
     ParametersSolo &pSolo;

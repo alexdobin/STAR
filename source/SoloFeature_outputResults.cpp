@@ -12,7 +12,7 @@
 void SoloFeature::outputResults(bool cellFilterYes, string outputPrefixMat)
 {    
     //make directories   
-    createDirectory(outputPrefixMat,P.runDirPerm, "Solo output directory", P);
+    createDirectory(outputPrefixMat,P.runDirPerm, "Solo output directory", P, *logOut);
     /* old way, does not work when parent directores are needed
     if (mkdir(outputPrefixMat.c_str(),P.runDirPerm)!=0 && errno!=EEXIST) {//create directory
         exitWithError("EXITING because of fatal OUTPUT FILE error: could not create Solo output directory" + outputPrefixMat + 

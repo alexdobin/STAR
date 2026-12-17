@@ -919,6 +919,12 @@ soloOutAlign                None
                             Grouped     ... file Aligned.grouped.sga in the --soloOutFileNames directory: alignments grouped by cell barcode, UMI, run (input file) and read, compressed. Format: docs/STARsolo_savedAlignments.md
                                             Requires --soloType CB_UMI_Simple with a whitelist and a separate barcode read after a single cDNA read
 
+soloFeaturesThreadN         1
+    int>0:                  number of features counted at the same time after mapping
+                            1           ... one feature after another
+                            >1          ... up to this many threads count Gene, GeneFull, GeneFull_ExonOverIntron and GeneFull_Ex50pAS at the same time, then Velocyto is counted. The output is the same as with 1; the memory of Solo counting is the sum over the features counted at the same time.
+                                            Requires --soloType CB_UMI_Simple with a whitelist and --soloFeatures from Gene GeneFull GeneFull_ExonOverIntron GeneFull_Ex50pAS Velocyto; otherwise the features are counted one after another.
+
 #####UnderDevelopment_begin : not supported - do not use
 soloClusterCBfile           -
     string:                 file containing the cluster information for cell barcodes, two columns: CB cluster_index. Only used with --soloFeatures Transcript3p

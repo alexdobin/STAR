@@ -62,7 +62,7 @@ void SoloFeature::cellFiltering()
                 };
             };
             
-            P.inOut->logMain << "cellFiltering: simple: nUMImax="<< nUMImax <<"; nUMImin="<< nUMImin <<"; nCellsSimple="<< filteredCells.nCellsSimple <<endl;
+            *logOut << "cellFiltering: simple: nUMImax="<< nUMImax <<"; nUMImin="<< nUMImin <<"; nCellsSimple="<< filteredCells.nCellsSimple <<endl;
 
             if (pSolo.cellFilter.type[0]=="EmptyDrops_CR") {
                 emptyDrops_CR();
