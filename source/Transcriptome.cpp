@@ -33,7 +33,7 @@ Transcriptome::Transcriptome (Parameters &Pin) : P(Pin){
         //load tr and ex info
         ifstream & trinfo = ifstrOpen(trInfoDir+"/transcriptInfo.tab", ERROR_OUT, "SOLUTION: utilize --sjdbGTFfile /path/to/annotantions.gtf option at the genome generation step or mapping step",P);
         trinfo >> nTr;
-        if (P.pSolo.featureYes[SoloFeatureTypes::Velocyto] && nTr > ((uint32)1 << velocytoTypeGeneBitShift)) {
+        if (P.pSolo.type!=P.pSolo.SoloTypes::None && P.pSolo.featureYes[SoloFeatureTypes::Velocyto] && nTr > ((uint32)1 << velocytoTypeGeneBitShift)) {//featureYes is set only for Solo runs
             ostringstream errOut;
             errOut << "EXITING because of fatal INPUT error: --soloFeatures Velocyto allows at most 2^28 annotated transcripts, the annotation has nTr=" << nTr << "\n";
             errOut << "SOLUTION: use an annotation with at most 2^28 transcripts or omit Velocyto from --soloFeatures";
