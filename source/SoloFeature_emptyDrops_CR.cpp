@@ -78,8 +78,12 @@ void SoloFeature::emptyDrops_CR()
             if (cf.first != 0)
                 sgt.add(cf.first, cf.second);
         };
-        sgt.analyse();
-        
+        if (!sgt.analyse()) {//too few distinct counts: SGT leaves its estimates, including the one for unseen genes, undefined
+            *logOut << "emptyDrops_CR filtering: the number of distinct non-zero gene counts in the empty cells, " << ambCountFreq.size()-1 //ambCountFreq has the 0 key
+                    << ", is too small for the Simple Good-Turing estimate of the ambient profile. The additional non-empty cells will not be detected.\n";
+            return;
+        };
+
         for (uint32 freq=0; freq<=maxFreq; freq++) {
             sgt.estimate(freq, ambCountFreqSGT[freq]);
         };
