@@ -2,6 +2,7 @@
 #include "SoloAlignOut.h"
 #include "TimeFunctions.h"
 #include "streamFuns.h"
+#include "ErrorWarning.h"
 #include <thread>
 #include <atomic>
 #include <mutex>
@@ -127,6 +128,8 @@ bool Solo::featuresParallelYes()
         reason="this requires --soloType CB_UMI_Simple";
     } else if (!pSolo.cbWLyes) {
         reason="this requires a cell barcode whitelist";
+    } else if (std::adjacent_find(pSolo.features.begin(), pSolo.features.end())!=pSolo.features.end()) {
+        reason="each feature must be requested only once";
     } else if (pSolo.featureYes[SoloFeatureTypes::Velocyto] && !pSolo.featureYes[SoloFeatureTypes::Gene]) {
         reason="Velocyto requires Gene";
     } else {
@@ -167,24 +170,34 @@ void Solo::countFeaturesParallel()
     P.inOut->logMain << timeMonthDayTime() << " ... Solo: counting " << featPar.size() << " features at the same time with " << nThreads << " threads" << endl;
 
     std::atomic<uint32> nextFeat(0);
+    std::atomic<bool> featStop(false);
     std::mutex logMutex;
     vector<std::exception_ptr> featError(pSolo.nFeatures);
     for (auto ii : featPar)
         soloFeat[ii]->logOut=&soloFeat[ii]->logBuffer;
 
     auto countFeatures=[&]() {//each thread takes the next feature until none is left
-        for (uint32 jj=nextFeat++; jj<featPar.size(); jj=nextFeat++) {
+        g_exitWithErrorThrows=true;
+        for (uint32 jj=nextFeat++; jj<featPar.size() && !featStop; jj=nextFeat++) {
             SoloFeature &soFe=*soloFeat[featPar[jj]];
             try {
                 soFe.processRecords();
                 soFe.logBuffer << timeMonthDayTime() << " ... Finished Solo post-map for " << SoloFeatureTypes::Names[soFe.featureType] << endl;
             } catch (...) {
                 featError[featPar[jj]]=std::current_exception();
+                featStop=true;
             };
-            std::lock_guard<std::mutex> logLock(logMutex);
-            P.inOut->logMain << soFe.logBuffer.str() << flush; //one block per feature, written when it ends
-            soFe.logBuffer.str("");
+            try {
+                std::lock_guard<std::mutex> logLock(logMutex);
+                P.inOut->logMain << soFe.logBuffer.str() << flush; //one block per feature, written when it ends
+                soFe.logBuffer.str("");
+            } catch (...) {
+                if (!featError[featPar[jj]])
+                    featError[featPar[jj]]=std::current_exception();
+                featStop=true;
+            };
         };
+        g_exitWithErrorThrows=false;
     };
 
     vector<std::thread> threads;
@@ -199,14 +212,25 @@ void Solo::countFeaturesParallel()
 
     for (auto ii : featPar)
         soloFeat[ii]->logOut=&P.inOut->logMain;
-    for (auto &err : featError) {//report the first error in feature order
-        if (err)
+    for (auto &err : featError) {//the first error in feature order, reported on this thread
+        if (!err)
+            continue;
+        try {
             std::rethrow_exception(err);
+        } catch (const ExitWithErrorException &fatal) {
+            exitWithError(fatal.message, std::cerr, P.inOut->logMain, fatal.errorInt, P);
+        };//other exceptions propagate to the caller, as before
     };
 
     if (iVelo>=0) {//phase 2 on this thread, logging directly
         soloFeat[iVelo]->freeMapsThreadYes=true;
-        soloFeat[iVelo]->processRecords();
+        try {
+            soloFeat[iVelo]->processRecords();
+        } catch (...) {
+            if (soloFeat[iVelo]->freeMapsThread.joinable())
+                soloFeat[iVelo]->freeMapsThread.join();
+            throw;
+        };
         P.inOut->logMain << timeMonthDayTime() << " ... Finished Solo post-map for " << SoloFeatureTypes::Names[SoloFeatureTypes::Velocyto] << endl;
     };
 };
