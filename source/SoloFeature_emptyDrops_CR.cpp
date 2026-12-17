@@ -10,14 +10,14 @@ double logMultinomialPDFsparse(const vector<double> &ambProfileLogP, const vecto
 void SoloFeature::emptyDrops_CR()
 {
     if (nCB<=pSolo.cellFilter.eDcr.indMin) {
-        P.inOut->logMain << "emptyDrops_CR filtering: total number of cells: nCB=" << nCB <<" is smaller than emptyCellMinIndex="<< pSolo.cellFilter.eDcr.indMin
+        *logOut << "emptyDrops_CR filtering: total number of cells: nCB=" << nCB <<" is smaller than emptyCellMinIndex="<< pSolo.cellFilter.eDcr.indMin
                          << ", which is the starting index for the *true empty* cells. The additional non-empty cells will not be detected.\n";
         return;
     };
     
     time_t rawTime;
     time(&rawTime);
-    P.inOut->logMain << timeMonthDayTime(rawTime) <<" ... starting emptyDrops_CR filtering" <<endl;
+    *logOut << timeMonthDayTime(rawTime) <<" ... starting emptyDrops_CR filtering" <<endl;
 
     //////////////////////////////////////////////////////////////////////////////////////////////////////////////////
     //find genes that were detected in all cells
@@ -54,7 +54,7 @@ void SoloFeature::emptyDrops_CR()
         };
     };    
     time(&rawTime);
-    P.inOut->logMain << timeMonthDayTime(rawTime) <<" ... finished ambient cells counting" <<endl;
+    *logOut << timeMonthDayTime(rawTime) <<" ... finished ambient cells counting" <<endl;
     
     ////////////////////////////////////////////////////////////////////
     //frequencies
@@ -63,7 +63,7 @@ void SoloFeature::emptyDrops_CR()
         ambCountFreq[ac]++;
     };
     if (ambCountFreq.size()<=1) {//only 0-frequency genes are in the empty cells. This is possible because nCB can contain ome cells with no genes - because of multigene
-        P.inOut->logMain << "emptyDrops_CR filtering: empty cells contain no genes\n";
+        *logOut << "emptyDrops_CR filtering: empty cells contain no genes\n";
         return;
     };
     ambCountFreq[0] -= (featuresNumber-featDetN); //subtract genes that were not detected in *any* cells
@@ -86,7 +86,7 @@ void SoloFeature::emptyDrops_CR()
         ambCountFreqSGT[0] /= ambCountFreq[0]; //divide freq=0 probability equally among all undetected genes in ambient profile
     };
     time(&rawTime);
-    P.inOut->logMain << timeMonthDayTime(rawTime) <<" ... finished SGT"<<endl;
+    *logOut << timeMonthDayTime(rawTime) <<" ... finished SGT"<<endl;
     
     //ambient profile for all features
     vector<double> ambProfileLogP(featuresNumber, 0.0);//logarithm
@@ -112,7 +112,7 @@ void SoloFeature::emptyDrops_CR()
     };
     
     time(&rawTime);
-    P.inOut->logMain << timeMonthDayTime(rawTime) <<" ... finished ambient profile"<<endl;
+    *logOut << timeMonthDayTime(rawTime) <<" ... finished ambient profile"<<endl;
     
     //select candidate cells
     uint32 iCandFirst, iCandLast; //first/last candidate cell in the descending sorted indCount
@@ -127,7 +127,7 @@ void SoloFeature::emptyDrops_CR()
         --iCandLast;
         
         time(&rawTime);
-        P.inOut->logMain << timeMonthDayTime(rawTime) << " ... candidate cells: minUMI="<< minUMI << "; number of candidate cells=" << iCandLast-iCandFirst+1 <<endl;
+        *logOut << timeMonthDayTime(rawTime) << " ... candidate cells: minUMI="<< minUMI << "; number of candidate cells=" << iCandLast-iCandFirst+1 <<endl;
         if (iCandLast<iCandFirst)
             return; //no candidate cells to consider
     };
@@ -147,7 +147,7 @@ void SoloFeature::emptyDrops_CR()
         };
         time(&rawTime);
     }
-    P.inOut->logMain << timeMonthDayTime(rawTime) << " ... finished observed logProb" <<endl;
+    *logOut << timeMonthDayTime(rawTime) << " ... finished observed logProb" <<endl;
     
     //simulate the probabilities for each cell count
     vector<vector<double>> simLogProb(pSolo.cellFilter.eDcr.simN);
@@ -171,7 +171,7 @@ void SoloFeature::emptyDrops_CR()
         };
     };
     time(&rawTime);
-    P.inOut->logMain << timeMonthDayTime(rawTime) << " ... finished simulations" <<endl;
+    *logOut << timeMonthDayTime(rawTime) << " ... finished simulations" <<endl;
     
     
     //p-values
@@ -211,7 +211,7 @@ void SoloFeature::emptyDrops_CR()
         };
     };
     time(&rawTime);
-    P.inOut->logMain << timeMonthDayTime(rawTime) <<  " ... finished emptyDrops_CR filtering: number of additional non-ambient cells=" << extraCells <<endl;
+    *logOut << timeMonthDayTime(rawTime) <<  " ... finished emptyDrops_CR filtering: number of additional non-ambient cells=" << extraCells <<endl;
     
     return;
 };

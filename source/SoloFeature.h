@@ -2,6 +2,8 @@
 #define H_SoloFeature
 
 #include <fstream>
+#include <sstream>
+#include <thread>
 #include <unordered_map>
 #include <unordered_set>
 
@@ -29,6 +31,10 @@ private:
     
 public:
     ParametersSolo &pSolo;
+    ostream *logOut; //Log.out stream of this feature: &P.inOut->logMain, or &logBuffer while features are counted at the same time
+    ostringstream logBuffer; //Log.out lines of this feature while features are counted at the same time
+    bool freeMapsThreadYes=false; //Velocyto: free its hash maps on a helper thread (only when features are counted at the same time)
+    std::thread freeMapsThread; //the helper thread, joined at the end of processRecords
 
     SoloReadFeature *readFeatSum, **readFeatAll;
     SoloReadBarcode *readBarSum;

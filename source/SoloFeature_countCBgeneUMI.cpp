@@ -15,7 +15,7 @@ void SoloFeature::countCBgeneUMI()
     if (pSolo.readInfoYes[featureType]) {
         readInfo.resize(nReadsInput,{(uint64)-1,(uint32)-1});
         time(&rawTime);
-        P.inOut->logMain << timeMonthDayTime(rawTime) << " ... Allocated and initialized readInfo array, nReadsInput = " << nReadsInput <<endl;        
+        *logOut << timeMonthDayTime(rawTime) << " ... Allocated and initialized readInfo array, nReadsInput = " << nReadsInput <<endl;
     };
 
     rGeneUMI = new uint32[rguStride*nReadsMapped]; //big array for all CBs - each element is gene and UMI
@@ -35,7 +35,7 @@ void SoloFeature::countCBgeneUMI()
 
     //read and store the CB/gene/UMI from files
     time(&rawTime);
-    P.inOut->logMain << timeMonthDayTime(rawTime) << " ... Finished allocating arrays for Solo " << nReadsMapped*rguStride*4.0/1024/1024/1024 <<" GiB" <<endl;
+    *logOut << timeMonthDayTime(rawTime) << " ... Finished allocating arrays for Solo " << nReadsMapped*rguStride*4.0/1024/1024/1024 <<" GiB" <<endl;
 
     ///////////////////////////////////////////////////////////////////////////
     ////////////// Input records
@@ -79,8 +79,8 @@ void SoloFeature::countCBgeneUMI()
     };    
     
     time(&rawTime);
-    P.inOut->logMain << timeMonthDayTime(rawTime) << " ... Finished reading reads from Solo files nCB="<<nCB <<", nReadPerCBmax="<<nReadPerCBmax;
-    P.inOut->logMain <<", yesWLmatch="<<readFeatSum->stats.V[readFeatSum->stats.yesWLmatch]<<endl;
+    *logOut << timeMonthDayTime(rawTime) << " ... Finished reading reads from Solo files nCB="<<nCB <<", nReadPerCBmax="<<nReadPerCBmax;
+    *logOut <<", yesWLmatch="<<readFeatSum->stats.V[readFeatSum->stats.yesWLmatch]<<endl;
     
     //////////////////////////////////////////////////////////////////////////////
     /////////////////////////// collapse each CB
@@ -101,12 +101,12 @@ void SoloFeature::countCBgeneUMI()
 
     collapseUMIall();
         
-    P.inOut->logMain << "RAM for solo feature "<< SoloFeatureTypes::Names[featureType] <<"\n"
+    *logOut << "RAM for solo feature "<< SoloFeatureTypes::Names[featureType] <<"\n"
                      <<  linuxProcMemory() << flush;        
     delete[] rGeneUMI;
     delete[] rCBp;
     delete[] rCBpa;
     
     time(&rawTime);
-    P.inOut->logMain << timeMonthDayTime(rawTime) << " ... Finished collapsing UMIs" <<endl;
+    *logOut << timeMonthDayTime(rawTime) << " ... Finished collapsing UMIs" <<endl;
 };

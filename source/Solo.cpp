@@ -3,6 +3,9 @@
 #include "TimeFunctions.h"
 #include "streamFuns.h"
 #include <thread>
+#include <atomic>
+#include <mutex>
+#include <exception>
 
 Solo::Solo(ReadAlignChunk **RAchunkIn, Parameters &Pin, Transcriptome &inTrans)
                        :  RAchunk(RAchunkIn), P(Pin), Trans(inTrans), pSolo(P.pSolo)
@@ -91,11 +94,15 @@ void Solo::processAndOutput()
         *P.inOut->logStdOut << timeMonthDayTime() << " ..... started Solo counting\n" <<flush;
         P.inOut->logMain    << timeMonthDayTime() << " ..... started Solo counting\n" <<flush;
 
-        for (uint32 ii=0; ii<pSolo.nFeatures; ii++) {
-            soloFeat[ii]->processRecords();
-            //if (!pSolo.readInfoYes[soloFeat[ii]->featureType]) {
-            //    delete soloFeat[ii];
-            //};
+        if (pSolo.featuresThreadN>1 && featuresParallelYes()) {
+            countFeaturesParallel();
+        } else {
+            for (uint32 ii=0; ii<pSolo.nFeatures; ii++) {
+                soloFeat[ii]->processRecords();
+                //if (!pSolo.readInfoYes[soloFeat[ii]->featureType]) {
+                //    delete soloFeat[ii];
+                //};
+            };
         };
 
         *P.inOut->logStdOut << timeMonthDayTime() << " ..... finished Solo counting\n" <<flush;
@@ -110,4 +117,96 @@ void Solo::processAndOutput()
         *P.inOut->logStdOut << timeMonthDayTime() << " ..... finished writing saved alignments" << endl;
         P.inOut->logMain << timeMonthDayTime() << " ..... finished writing saved alignments" << endl;
     }
+};
+
+bool Solo::featuresParallelYes()
+{//the features are counted at the same time only in the tested configuration; otherwise one after another
+    string reason;
+    uint32 nPar=0; //number of features that can be counted at the same time
+    if (pSolo.type != pSolo.SoloTypes::CB_UMI_Simple) {
+        reason="this requires --soloType CB_UMI_Simple";
+    } else if (!pSolo.cbWLyes) {
+        reason="this requires a cell barcode whitelist";
+    } else if (pSolo.featureYes[SoloFeatureTypes::Velocyto] && !pSolo.featureYes[SoloFeatureTypes::Gene]) {
+        reason="Velocyto requires Gene";
+    } else {
+        for (uint32 ii=0; ii<pSolo.nFeatures && reason.empty(); ii++) {
+            switch (pSolo.features[ii]) {
+                case SoloFeatureTypes::Gene:
+                case SoloFeatureTypes::GeneFull:
+                case SoloFeatureTypes::GeneFull_ExonOverIntron:
+                case SoloFeatureTypes::GeneFull_Ex50pAS:
+                    ++nPar;
+                    break;
+                case SoloFeatureTypes::Velocyto:
+                    break;
+                default:
+                    reason="this allows only --soloFeatures Gene GeneFull GeneFull_ExonOverIntron GeneFull_Ex50pAS Velocyto, not " + SoloFeatureTypes::Names[pSolo.features[ii]];
+            };
+        };
+        if (reason.empty() && nPar<2)
+            reason="fewer than 2 features can be counted at the same time";
+    };
+    if (!reason.empty())
+        P.inOut->logMain << "--soloFeaturesThreadN " << pSolo.featuresThreadN << ": the features are counted one after another: " << reason << endl;
+    return reason.empty();
+};
+
+void Solo::countFeaturesParallel()
+{//phase 1: all features except Velocyto, counted at the same time by up to --soloFeaturesThreadN threads; phase 2: Velocyto, which reads Gene's readInfo and filtered cells
+    vector<uint32> featPar; //features counted at the same time, in feature order
+    int32 iVelo=-1;
+    for (uint32 ii=0; ii<pSolo.nFeatures; ii++) {
+        if (pSolo.features[ii]==SoloFeatureTypes::Velocyto) {
+            iVelo=(int32)ii;
+        } else {
+            featPar.push_back(ii);
+        };
+    };
+    uint32 nThreads=min((uint32)pSolo.featuresThreadN, (uint32)featPar.size());
+    P.inOut->logMain << timeMonthDayTime() << " ... Solo: counting " << featPar.size() << " features at the same time with " << nThreads << " threads" << endl;
+
+    std::atomic<uint32> nextFeat(0);
+    std::mutex logMutex;
+    vector<std::exception_ptr> featError(pSolo.nFeatures);
+    for (auto ii : featPar)
+        soloFeat[ii]->logOut=&soloFeat[ii]->logBuffer;
+
+    auto countFeatures=[&]() {//each thread takes the next feature until none is left
+        for (uint32 jj=nextFeat++; jj<featPar.size(); jj=nextFeat++) {
+            SoloFeature &soFe=*soloFeat[featPar[jj]];
+            try {
+                soFe.processRecords();
+                soFe.logBuffer << timeMonthDayTime() << " ... Finished Solo post-map for " << SoloFeatureTypes::Names[soFe.featureType] << endl;
+            } catch (...) {
+                featError[featPar[jj]]=std::current_exception();
+            };
+            std::lock_guard<std::mutex> logLock(logMutex);
+            P.inOut->logMain << soFe.logBuffer.str() << flush; //one block per feature, written when it ends
+            soFe.logBuffer.str("");
+        };
+    };
+
+    vector<std::thread> threads;
+    try {
+        for (uint32 it=1; it<nThreads; it++)
+            threads.emplace_back(countFeatures);
+    } catch (...) {//a thread did not start: the threads that started, and this one, count all features
+    };
+    countFeatures(); //this thread counts features too
+    for (auto &th : threads)
+        th.join();
+
+    for (auto ii : featPar)
+        soloFeat[ii]->logOut=&P.inOut->logMain;
+    for (auto &err : featError) {//report the first error in feature order
+        if (err)
+            std::rethrow_exception(err);
+    };
+
+    if (iVelo>=0) {//phase 2 on this thread, logging directly
+        soloFeat[iVelo]->freeMapsThreadYes=true;
+        soloFeat[iVelo]->processRecords();
+        P.inOut->logMain << timeMonthDayTime() << " ... Finished Solo post-map for " << SoloFeatureTypes::Names[SoloFeatureTypes::Velocyto] << endl;
+    };
 };

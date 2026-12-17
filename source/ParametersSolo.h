@@ -116,6 +116,7 @@ public:
     vector<string> featureIn;//string of requested features
     vector<uint32> features;
     uint32 nFeatures;//=features.size(), number of requested features
+    int featuresThreadN; //--soloFeaturesThreadN: number of features counted at the same time
     
     int32 featureFirst; //which feature is the first on the list
     array<bool,SoloFeatureTypes::N> featureYes; //which features are requested
