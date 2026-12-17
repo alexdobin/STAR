@@ -23,7 +23,7 @@ class VelocytoReader {
     fstream &stream;
     Parameters &P;
     string fileName;
-    const uint32 nTrAnnotated;
+    const uint32 &nTrAnnotated; //Trans.nTr, read only when a record exists: without records the transcripts may not be loaded
     vector<char> buffer;
     uint64 pos=0, end=0;
 
@@ -48,7 +48,7 @@ class VelocytoReader {
     };
 
 public:
-    VelocytoReader(fstream &streamIn, Parameters &Pin, const string &name, uint32 nTrIn)
+    VelocytoReader(fstream &streamIn, Parameters &Pin, const string &name, const uint32 &nTrIn)
         : stream(streamIn), P(Pin), fileName(name), nTrAnnotated(nTrIn), buffer(16ULL*1024*1024)
     {
         stream.flush();
