@@ -5,8 +5,11 @@
 #include "TimeFunctions.h"
 #include "GlobalVariables.h"
 
+thread_local bool g_exitWithErrorThrows=false;
+
 void exitWithError(string messageOut, ostream &streamOut1, ostream &streamOut2, int errorInt, Parameters &P)
 {
+    if (g_exitWithErrorThrows) throw ExitWithErrorException{messageOut, errorInt};
     if (P.runThreadN>1) 
         pthread_mutex_lock(&g_threadChunks.mutexError);
     time_t timeCurrent;
