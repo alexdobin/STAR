@@ -195,7 +195,7 @@ void SoloFeature::countVelocyto()
     VelocytoLists lists(P);
     VelocytoUMIs umis(indCB,readFeatSum->cbReadCount);
     vector<uint32> record, intersection;
-    const auto &geneReadInfo=soloFeatAll[pSolo.featureInd[SoloFeatureTypes::Gene]]->readInfo;
+    const vector<readInfoStruct> *geneReadInfo=NULL; //Gene's corrected CB/UMI per read, looked up at the first record: without records Gene is not needed
 
     time(&rawTime);
     *logOut << timeMonthDayTime(rawTime) << " ... Velocyto counting: allocated arrays" <<endl;
@@ -207,10 +207,16 @@ void SoloFeature::countVelocyto()
         uint64 iRead;
         while (reader.next(iRead,record)) {
             ++nRecords;
-            if (iRead>=geneReadInfo.size())
+            if (geneReadInfo==NULL) {
+                if (pSolo.featureInd[SoloFeatureTypes::Gene]<0)
+                    exitWithError("EXITING because of fatal PARAMETERS error: --soloFeatures Velocyto requires Gene\n"
+                                  "SOLUTION: add Gene to --soloFeatures", std::cerr, P.inOut->logMain, EXIT_CODE_PARAMETER, P);
+                geneReadInfo=&soloFeatAll[pSolo.featureInd[SoloFeatureTypes::Gene]]->readInfo;
+            };
+            if (iRead>=geneReadInfo->size())
                 reader.corrupt();
-            uintCB cb=geneReadInfo[iRead].cb;
-            uintUMI umi=geneReadInfo[iRead].umi;
+            uintCB cb=(*geneReadInfo)[iRead].cb;
+            uintUMI umi=(*geneReadInfo)[iRead].umi;
             if (cb==(uintCB)-1 || umi==(uintUMI)-1)
                 continue;
             ++nRecordsCB;
