@@ -5,6 +5,7 @@
 #include "SoloCommon.h"
 #include <unordered_map>
 #include <bitset>
+#include <system_error>
 
 #include "systemFunctions.h"
 
@@ -20,7 +21,7 @@ void SoloFeature::countVelocyto()
         cuTrTypes[ii].reserve(readFeatSum->cbReadCount[ii] > 100 ? readFeatSum->cbReadCount[ii] : readFeatSum->cbReadCount[ii]/5); //heuristics...
     
     time(&rawTime);
-    P.inOut->logMain << timeMonthDayTime(rawTime) << " ... Velocyto counting: allocated arrays" <<endl;
+    *logOut << timeMonthDayTime(rawTime) << " ... Velocyto counting: allocated arrays" <<endl;
     
     //////////// input records
     for (int iThread=0; iThread<P.runThreadN; iThread++) {//TODO: this can be parallelized
@@ -79,7 +80,7 @@ void SoloFeature::countVelocyto()
     };   
     
     time(&rawTime);
-    P.inOut->logMain << timeMonthDayTime(rawTime) << " ... Velocyto counting: finished input" <<endl;
+    *logOut << timeMonthDayTime(rawTime) << " ... Velocyto counting: finished input" <<endl;
 
     
     //////////////////////////////////////////////////////////////////////////////
@@ -160,7 +161,14 @@ void SoloFeature::countVelocyto()
     nReadPerCBunique = nReadPerCB;
     
     time(&rawTime);
-    P.inOut->logMain << timeMonthDayTime(rawTime) << " ... Velocyto counting: finished collapsing UMIs" <<endl;
-    P.inOut->logMain << "RAM for solo feature "<< SoloFeatureTypes::Names[featureType] <<"\n"
+    *logOut << timeMonthDayTime(rawTime) << " ... Velocyto counting: finished collapsing UMIs" <<endl;
+    *logOut << "RAM for solo feature "<< SoloFeatureTypes::Names[featureType] <<"\n"
                      <<  linuxProcMemory() << flush;   
+
+    if (freeMapsThreadYes) {//free the hash maps on a helper thread while the counts are written; joined at the end of processRecords
+        try {
+            freeMapsThread=std::thread([](decltype(cuTrTypes)) {}, std::move(cuTrTypes));
+        } catch (const std::system_error &) {//the thread did not start: the maps were already freed on this thread
+        };
+    };
 };

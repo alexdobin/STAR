@@ -5,7 +5,9 @@ std::string timeMonthDayTime() {
     time_t rawTime;
     char timeChar[100];
     time(&rawTime);
-    strftime(timeChar,80,"%b %d %H:%M:%SS",localtime(&rawTime));
+    struct tm timeStruct;
+    localtime_r(&rawTime, &timeStruct);
+    strftime(timeChar,80,"%b %d %H:%M:%SS",&timeStruct);
     std::string timeString=timeChar;
     timeString.erase(timeString.end()-1,timeString.end());
     return timeString;
@@ -13,7 +15,9 @@ std::string timeMonthDayTime() {
 
 std::string timeMonthDayTime(time_t &rawTime) {
     char timeChar[100];
-    strftime(timeChar,80,"%b %d %H:%M:%SS",localtime(&rawTime));
+    struct tm timeStruct;
+    localtime_r(&rawTime, &timeStruct);
+    strftime(timeChar,80,"%b %d %H:%M:%SS",&timeStruct);
     std::string timeString=timeChar;
     timeString.erase(timeString.end()-1,timeString.end());
     return timeString;

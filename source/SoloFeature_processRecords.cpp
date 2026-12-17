@@ -12,7 +12,7 @@ void SoloFeature::processRecords()
 
     time_t rawTime;
     time(&rawTime);
-    P.inOut->logMain << timeMonthDayTime(rawTime) << " ... Starting Solo post-map for " <<SoloFeatureTypes::Names[featureType] <<endl;
+    *logOut << timeMonthDayTime(rawTime) << " ... Starting Solo post-map for " <<SoloFeatureTypes::Names[featureType] <<endl;
     
     outputPrefix= P.outFileNamePrefix+pSolo.outFileNames[0];
     outputPrefix+= SoloFeatureTypes::Names[featureType] +'/';
@@ -36,7 +36,7 @@ void SoloFeature::processRecords()
             P.sjAll[1].emplace_back(gap1);
         };
         sjIn.close();
-        P.inOut->logMain <<"Read splice junctions for Solo SJ feature: "<< P.sjAll[0].size() <<endl;
+        *logOut <<"Read splice junctions for Solo SJ feature: "<< P.sjAll[0].size() <<endl;
     };
 
     SoloFeature::sumThreads();
@@ -66,13 +66,13 @@ void SoloFeature::processRecords()
     statsStream->close();
     
     time(&rawTime);
-    P.inOut->logMain << timeMonthDayTime(rawTime) << " ... Solo: writing raw matrix" <<endl;
+    *logOut << timeMonthDayTime(rawTime) << " ... Solo: writing raw matrix" <<endl;
 
     //output nU per gene per CB
     outputResults(false,  outputPrefix + "/raw/"); //unfiltered
     
     time(&rawTime);
-    P.inOut->logMain << timeMonthDayTime(rawTime) << " ... Solo: cell filtering" <<endl;    
+    *logOut << timeMonthDayTime(rawTime) << " ... Solo: cell filtering" <<endl;
     cellFiltering();
     
     //summary stats output
@@ -82,6 +82,9 @@ void SoloFeature::processRecords()
     clearLarge();
     //delete[] indCB;
 
-    P.inOut->logMain << "RAM after completing solo:\n"
+    if (freeMapsThread.joinable())
+        freeMapsThread.join();
+
+    *logOut << "RAM after completing solo:\n"
                      <<  linuxProcMemory() << flush;   
 };

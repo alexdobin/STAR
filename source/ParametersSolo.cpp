@@ -35,6 +35,14 @@ void ParametersSolo::initialize(Parameters *pPin)
     };
     
     //////////////////////////////////////////////////////////////////////////////////////////////////////
+    ///////////////////////////////--soloFeaturesThreadN
+    if (featuresThreadN<1) {
+        exitWithError("EXITING because of fatal PARAMETERS error: --soloFeaturesThreadN must be a positive integer, not " + to_string(featuresThreadN)
+                      + "\nSOLUTION: use --soloFeaturesThreadN 1 to count the features one after another, or a larger number to count several features at the same time\n",
+                      std::cerr, pP->inOut->logMain, EXIT_CODE_PARAMETER, *pP);
+    };
+
+    //////////////////////////////////////////////////////////////////////////////////////////////////////
     ///////////////////////////////--soloType
     barcodeStart=barcodeEnd=0; //this means that the entire barcodeRead is considered barcode. Will change it for simple barcodes.    
     yes = true;

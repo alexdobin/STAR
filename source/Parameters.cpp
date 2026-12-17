@@ -298,6 +298,7 @@ Parameters::Parameters() {//initalize parameters info
     parArray.push_back(new ParameterInfoVector <string>   (-1, -1, "soloInputSAMattrBarcodeQual",&pSolo.samAtrrBarcodeQual));
     parArray.push_back(new ParameterInfoScalar <string>   (-1, -1, "soloCellReadStats",&pSolo.readStats.type));
     parArray.push_back(new ParameterInfoScalar <string>   (-1, -1, "soloOutAlign",&pSolo.alignOut.type));
+    parArray.push_back(new ParameterInfoScalar <int>      (-1, -1, "soloFeaturesThreadN",&pSolo.featuresThreadN));
     parArray.push_back(new ParameterInfoScalar <string>   (-1, -1, "soloCBtype",&pSolo.CBtype.typeString));
 
     parameterInputName.push_back("Default");
