@@ -82,9 +82,6 @@ void SoloFeature::processRecords()
     clearLarge();
     //delete[] indCB;
 
-    if (freeMapsThread.joinable())
-        freeMapsThread.join();
-
     *logOut << "RAM after completing solo:\n"
                      <<  linuxProcMemory() << flush;   
 };

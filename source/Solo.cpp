@@ -223,14 +223,7 @@ void Solo::countFeaturesParallel()
     };
 
     if (iVelo>=0) {//phase 2 on this thread, logging directly
-        soloFeat[iVelo]->freeMapsThreadYes=true;
-        try {
-            soloFeat[iVelo]->processRecords();
-        } catch (...) {
-            if (soloFeat[iVelo]->freeMapsThread.joinable())
-                soloFeat[iVelo]->freeMapsThread.join();
-            throw;
-        };
+        soloFeat[iVelo]->processRecords();
         P.inOut->logMain << timeMonthDayTime() << " ... Finished Solo post-map for " << SoloFeatureTypes::Names[SoloFeatureTypes::Velocyto] << endl;
     };
 };

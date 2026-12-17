@@ -158,16 +158,24 @@ void SoloReadFeature::record(SoloReadBarcode &soloBar, uint nTr, Transcript **al
                 break;
 
             case SoloFeatureTypes::Velocyto :
-                //different record: iRead, nTr, tr1, type1, tr2, type2 ...
+                //binary record, native byte order: uint64 iRead, uint32 nTr, nTr packed uint32 (tr | type<<28)
                 if (readAnnot.trVelocytoType.size()>0) {//otherwise, no gene
                     
                     sort(readAnnot.trVelocytoType.begin(), readAnnot.trVelocytoType.end(),
                          [](const trTypeStruct &t1, const trTypeStruct &t2) {return t1.tr < t2.tr;});
 
-                    *streamReads << iRead <<' '<< readAnnot.trVelocytoType.size();
-                    for (auto &tt: readAnnot.trVelocytoType)
-                         *streamReads <<' '<< tt.tr <<' '<< (uint32) tt.type;
-                    *streamReads <<'\n';
+                    static thread_local vector<char> recordBuffer;
+                    uint32 nTrV=readAnnot.trVelocytoType.size();
+                    recordBuffer.resize(sizeof(iRead)+sizeof(nTrV)+(uint64)nTrV*sizeof(uint32));
+                    memcpy(recordBuffer.data(), &iRead, sizeof(iRead));
+                    memcpy(recordBuffer.data()+sizeof(iRead), &nTrV, sizeof(nTrV));
+                    char *recordTr=recordBuffer.data()+sizeof(iRead)+sizeof(nTrV);
+                    for (auto &tt: readAnnot.trVelocytoType) {
+                        uint32 packed=tt.tr | ((uint32)tt.type << velocytoTypeGeneBitShift);
+                        memcpy(recordTr, &packed, sizeof(packed));
+                        recordTr+=sizeof(packed);
+                    };
+                    streamReads->write(recordBuffer.data(), recordBuffer.size());
                     nFeat=1;
                 } else {
                     stats.V[stats.noNoFeature]++;
