@@ -36,6 +36,7 @@ void Parameters::samAttributes(){//everything related to SAM attributes
     outSAMattrPresent.sS=false;    
     outSAMattrPresent.sQ=false;
     outSAMattrPresent.sF=false;
+    outSAMattrPresent.sG=false;
 
     outSAMattrPresent.cN=false;
     
@@ -161,6 +162,10 @@ void Parameters::samAttributes(){//everything related to SAM attributes
             outSAMattrOrder.push_back(ATTR_sF);
             outSAMattrOrderQuant.push_back(ATTR_sF);
             outSAMattrPresent.sF=true;  
+        } else if (vAttr1.at(ii)== "sG") {
+            outSAMattrOrder.push_back(ATTR_sG);
+            outSAMattrOrderQuant.push_back(ATTR_sG);
+            outSAMattrPresent.sG=true;
         } else if (vAttr1.at(ii)== "sQ") {
             outSAMattrOrder.push_back(ATTR_sQ);
             outSAMattrOrderQuant.push_back(ATTR_sQ);
@@ -233,6 +238,7 @@ void Parameters::samAttributes(){//everything related to SAM attributes
     samAttrRequiresBAM(outSAMattrPresent.sM, "sM");
     samAttrRequiresBAM(outSAMattrPresent.sS, "sS");
     samAttrRequiresBAM(outSAMattrPresent.sS, "sF");
+    samAttrRequiresBAM(outSAMattrPresent.sG, "sG");
     samAttrRequiresBAM(outSAMattrPresent.sQ, "sQ");
     samAttrRequiresBAM(outSAMattrPresent.rB, "rB");
     samAttrRequiresBAM(outSAMattrPresent.vG, "vG");

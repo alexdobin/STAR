@@ -339,6 +339,7 @@ outSAMattributes                Standard
                                 sS          ... sequence of the entire barcode (CB,UMI,adapter).
                                 sQ          ... quality of the entire barcode.
                                 sF          ... type of feature overlap and number of features for each alignment
+                                sG          ... gene for which each of the gene features in --soloFeatures counts this read: gene IDs in the order of the --soloFeatures list, separated by commas, "-" for no gene or multiple genes. The same for all alignments of a multimapper. Requires --outSAMtype BAM.
                                 ***Unsupported/undocumented:
                                 rB          ... alignment block read/genomic coordinates.
                                 vR          ... read coordinate of the variant.

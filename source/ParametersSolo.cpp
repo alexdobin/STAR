@@ -51,7 +51,7 @@ void ParametersSolo::initialize(Parameters *pPin)
         if (   pP->outSAMattrPresent.CR  || pP->outSAMattrPresent.CY  || pP->outSAMattrPresent.UR 
             || pP->outSAMattrPresent.UY  || pP->outSAMattrPresent.CB  || pP->outSAMattrPresent.UB
             || pP->outSAMattrPresent.sS  || pP->outSAMattrPresent.sQ  || pP->outSAMattrPresent.sM
-            || pP->outSAMattrPresent.sF
+            || pP->outSAMattrPresent.sF  || pP->outSAMattrPresent.sG
            ) {
             ostringstream errOut;
             errOut <<"EXITING because of FATAL INPUT ERROR: --outSAMattributes contains CR/CY/UR/UY/CB/UB tags which are not allowed for --soloType " << typeStr <<'\n';
@@ -238,6 +238,9 @@ void ParametersSolo::initialize(Parameters *pPin)
                 features.push_back(ii);
                 if (featureFirst == -1)
                     featureFirst = ii; //recored the first feature on the list
+                if (   ii==SoloFeatureTypes::Gene || ii==SoloFeatureTypes::GeneFull || ii==SoloFeatureTypes::GeneFull_ExonOverIntron
+                    || ii==SoloFeatureTypes::GeneFull_Ex50pAS || ii==SoloFeatureTypes::GeneFull_Ex50pAS_Ext100)
+                    featuresGene.push_back(ii);
                 break;
             };
         };
@@ -257,6 +260,12 @@ void ParametersSolo::initialize(Parameters *pPin)
         for (auto &fname : SoloFeatureTypes::Names)
             errOut <<"   OR   "<< fname;
         exitWithError(errOut.str(),std::cerr, pP->inOut->logMain, EXIT_CODE_PARAMETER, *pP);
+    };
+
+    if (pP->outSAMattrPresent.sG && featuresGene.empty()) {
+        exitWithError("EXITING because of fatal PARAMETERS error: sG attribute in --outSAMattributes requires at least one of the gene features in --soloFeatures\n"
+                      "SOLUTION: add Gene AND/OR GeneFull AND/OR GeneFull_ExonOverIntron AND/OR GeneFull_Ex50pAS AND/OR GeneFull_Ex50pAS_Ext100 to --soloFeatures, or remove sG from --outSAMattributes\n",
+                      std::cerr, pP->inOut->logMain, EXIT_CODE_PARAMETER, *pP);
     };
 
     if (featureYes[SoloFeatureTypes::Velocyto] && type==SoloTypes::SmartSeq) {

@@ -339,6 +339,7 @@ uint ReadAlign::outputTranscriptSAM(Transcript const &trOut, uint nTrOut, uint i
                 case ATTR_vW:
                 case ATTR_GX:
                 case ATTR_GN:                    
+                case ATTR_sG:
                     break;
                 default:
                     ostringstream errOut;
