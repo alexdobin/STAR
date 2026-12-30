@@ -139,12 +139,13 @@ bool Solo::featuresParallelYes()
                 case SoloFeatureTypes::GeneFull:
                 case SoloFeatureTypes::GeneFull_ExonOverIntron:
                 case SoloFeatureTypes::GeneFull_Ex50pAS:
+                case SoloFeatureTypes::GeneFull_Ex50pAS_Ext100:
                     ++nPar;
                     break;
                 case SoloFeatureTypes::Velocyto:
                     break;
                 default:
-                    reason="this allows only --soloFeatures Gene GeneFull GeneFull_ExonOverIntron GeneFull_Ex50pAS Velocyto, not " + SoloFeatureTypes::Names[pSolo.features[ii]];
+                    reason="this allows only --soloFeatures Gene GeneFull GeneFull_ExonOverIntron GeneFull_Ex50pAS GeneFull_Ex50pAS_Ext100 Velocyto, not " + SoloFeatureTypes::Names[pSolo.features[ii]];
             };
         };
         if (reason.empty() && nPar<2)

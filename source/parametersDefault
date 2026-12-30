@@ -861,6 +861,7 @@ soloFeatures                Gene
                             GeneFull        ... full gene (pre-mRNA): count all reads overlapping genes' exons and introns
                             GeneFull_ExonOverIntron ... full gene (pre-mRNA): count all reads overlapping genes' exons and introns: prioritize 100% overlap with exons
                             GeneFull_Ex50pAS        ... full gene (pre-RNA): count all reads overlapping genes' exons and introns: prioritize >50% overlap with exons. Do not count reads with 100% exonic overlap in the antisense direction.
+                            GeneFull_Ex50pAS_Ext100 ... same as GeneFull_Ex50pAS, but a read that is not >50% exonic inside of a transcript can also extend past the ends of a transcript: by up to 100 bases in total, if >50% of its bases overlap the exons. Multimapping reads are counted only if they are >50% exonic.
 
 #####UnderDevelopment_begin : not supported - do not use
                             Transcript3p    ... quantification of transcript for 3' protocols
@@ -922,8 +923,8 @@ soloOutAlign                None
 soloFeaturesThreadN         1
     int>0:                  number of features counted at the same time after mapping
                             1           ... one feature after another
-                            >1          ... up to this many threads count Gene, GeneFull, GeneFull_ExonOverIntron and GeneFull_Ex50pAS at the same time, then Velocyto is counted. The output files are the same as with 1, except headers that record the command line; the memory of Solo counting is the sum over the features counted at the same time.
-                                            Requires --soloType CB_UMI_Simple with a whitelist and --soloFeatures from Gene GeneFull GeneFull_ExonOverIntron GeneFull_Ex50pAS Velocyto; otherwise the features are counted one after another.
+                            >1          ... up to this many threads count Gene, GeneFull, GeneFull_ExonOverIntron, GeneFull_Ex50pAS and GeneFull_Ex50pAS_Ext100 at the same time, then Velocyto is counted. The output files are the same as with 1, except headers that record the command line; the memory of Solo counting is the sum over the features counted at the same time.
+                                            Requires --soloType CB_UMI_Simple with a whitelist and --soloFeatures from Gene GeneFull GeneFull_ExonOverIntron GeneFull_Ex50pAS GeneFull_Ex50pAS_Ext100 Velocyto; otherwise the features are counted one after another.
 
 #####UnderDevelopment_begin : not supported - do not use
 soloClusterCBfile           -

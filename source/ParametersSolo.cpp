@@ -281,6 +281,12 @@ void ParametersSolo::initialize(Parameters *pPin)
         if (!featureYes[SoloFeatureTypes::Gene]) 
             pP->quant.gene.yes=false; //if GeneFull is requested, but Gene is not, turn it off - it could have been turned on because of GX/GN attributes
     };
+    if (featureYes[SoloFeatureTypes::GeneFull_Ex50pAS_Ext100]) {
+        pP->quant.geneFull_Ex50pAS_Ext100.yes = true;
+        pP->quant.yes = true;
+        if (!featureYes[SoloFeatureTypes::Gene]) 
+            pP->quant.gene.yes=false; //if GeneFull is requested, but Gene is not, turn it off - it could have been turned on because of GX/GN attributes
+    };
     if (featureYes[SoloFeatureTypes::GeneFull_ExonOverIntron]) {
         pP->quant.geneFull_ExonOverIntron.yes = true;
         pP->quant.gene.yes = true; //needed to prioritize exons over introns
@@ -447,12 +453,13 @@ void ParametersSolo::initialize(Parameters *pPin)
     samAttrFeature = featureFirst;
     if (samAttrYes){//pSolo.samAttrFeature=0 by default, so need to check samAttrYes
         if (   featureFirst == SoloFeatureTypes::Gene || featureFirst == SoloFeatureTypes::GeneFull ||
-               featureFirst == SoloFeatureTypes::GeneFull_Ex50pAS || featureFirst == SoloFeatureTypes::GeneFull_ExonOverIntron ) {
+               featureFirst == SoloFeatureTypes::GeneFull_Ex50pAS || featureFirst == SoloFeatureTypes::GeneFull_Ex50pAS_Ext100 ||
+               featureFirst == SoloFeatureTypes::GeneFull_ExonOverIntron ) {
             //all good
         } else {
             ostringstream errOut;
-            errOut << "EXITING because of fatal PARAMETERS error: CB and/or UB attributes in --outSAMattributes require --soloFeatures Gene OR/AND GeneFull OR/AND GeneFull_Ex50pAS.\n";
-            errOut << "SOLUTION: re-run STAR adding Gene AND/OR GeneFull OR/AND GeneFull_Ex50pAS OR/AND GeneFull_ExonOverIntron to --soloFeatures\n";
+            errOut << "EXITING because of fatal PARAMETERS error: CB and/or UB attributes in --outSAMattributes require --soloFeatures Gene OR/AND GeneFull OR/AND GeneFull_Ex50pAS OR/AND GeneFull_Ex50pAS_Ext100.\n";
+            errOut << "SOLUTION: re-run STAR adding Gene AND/OR GeneFull OR/AND GeneFull_Ex50pAS OR/AND GeneFull_Ex50pAS_Ext100 OR/AND GeneFull_ExonOverIntron to --soloFeatures\n";
             exitWithError(errOut.str(),std::cerr, pP->inOut->logMain, EXIT_CODE_PARAMETER, *pP);
         };
         readInfoYes[samAttrFeature]=true;
@@ -512,6 +519,7 @@ void ParametersSolo::initialize(Parameters *pPin)
         readIndexYes[SoloFeatureTypes::Gene]=true;
         readIndexYes[SoloFeatureTypes::GeneFull]=true;
         readIndexYes[SoloFeatureTypes::GeneFull_Ex50pAS]=true;
+        readIndexYes[SoloFeatureTypes::GeneFull_Ex50pAS_Ext100]=true;
         readIndexYes[SoloFeatureTypes::GeneFull_ExonOverIntron]=true;
     };
 

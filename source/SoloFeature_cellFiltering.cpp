@@ -32,6 +32,7 @@ void SoloFeature::cellFiltering()
         case SoloFeatureTypes::Gene:
         case SoloFeatureTypes::GeneFull:
         case SoloFeatureTypes::GeneFull_Ex50pAS:
+        case SoloFeatureTypes::GeneFull_Ex50pAS_Ext100:
         case SoloFeatureTypes::GeneFull_ExonOverIntron: 
         case -1: //undefined: matrix loaded from file
         {

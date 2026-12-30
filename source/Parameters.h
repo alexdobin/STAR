@@ -319,6 +319,10 @@ class Parameters {
 
             struct {
                 bool yes=false;
+            } geneFull_Ex50pAS_Ext100;
+
+            struct {
+                bool yes=false;
             } geneFull_ExonOverIntron;
 
             struct {

@@ -80,6 +80,7 @@ void SoloReadFeature::record(SoloReadBarcode &soloBar, uint nTr, Transcript **al
             case SoloFeatureTypes::Gene :
             case SoloFeatureTypes::GeneFull :
             case SoloFeatureTypes::GeneFull_Ex50pAS :
+            case SoloFeatureTypes::GeneFull_Ex50pAS_Ext100 :
             case SoloFeatureTypes::GeneFull_ExonOverIntron :
                 {
                     auto *readGe = &readAnnot.annotFeatures[featureType].fSet;
@@ -236,6 +237,7 @@ uint32 outputReadCB(fstream *streamOut, const uint64 iRead, const int32 featureT
         case SoloFeatureTypes::Gene :
         case SoloFeatureTypes::GeneFull :
         case SoloFeatureTypes::GeneFull_Ex50pAS :
+        case SoloFeatureTypes::GeneFull_Ex50pAS_Ext100 :
         case SoloFeatureTypes::GeneFull_ExonOverIntron :
             if (reFe.geneMult.size()==0) {
                 //just gene id
