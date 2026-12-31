@@ -24,7 +24,7 @@ void SoloFeature::emptyDrops_CR()
     unordered_set<uint32> featDet;   
     for (uint32 icb=0; icb<nCB; icb++) {           
         for (uint32 ig=0; ig<nGenePerCB[icb]; ig++) {
-            uint32 irec=countCellGeneUMIindex[icb]+ig*countMatStride;
+            uint64 irec=countCellGeneUMIindex[icb]+ig*countMatStride;
             if (countCellGeneUMI[irec + pSolo.umiDedup.countInd.main] > 0)
                 featDet.insert(countCellGeneUMI[irec]); //gene is present if it's count > 0 for 
         };

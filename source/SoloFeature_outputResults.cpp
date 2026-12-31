@@ -122,7 +122,7 @@ void SoloFeature::outputResults(bool cellFilterYes, string outputPrefixMat)
             };
             for (uint32 ig=0; ig<nGenePerCB[icb]; ig++) {
                 
-                uint32 indG1=countCellGeneUMIindex[icb]+ig*countMatStride;
+                uint64 indG1=countCellGeneUMIindex[icb]+ig*countMatStride;
                 
                 //feature index, CB index, count
                 countMatrixStream << countCellGeneUMI[indG1]+1 <<' '<< cbInd1 <<' '<< countCellGeneUMI[indG1+iCol] << '\n';

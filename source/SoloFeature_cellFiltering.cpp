@@ -92,7 +92,7 @@ void SoloFeature::cellFiltering()
             
             uint32 ng1 = 0; //number of genes detected in this cell
             for (uint32 ig=0; ig<nGenePerCB[icb]; ig++) {
-                uint32 indG1=countCellGeneUMIindex[icb]+ig*countMatStride;
+                uint64 indG1=countCellGeneUMIindex[icb]+ig*countMatStride;
                 if (countCellGeneUMI[indG1 + pSolo.umiDedup.countInd.main] > 0) {
                     geneDetected[countCellGeneUMI[indG1]] = 1; //gene is present if it's count > 0 for 
                     ng1++;

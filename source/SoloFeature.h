@@ -62,12 +62,12 @@ public:
     vector<double> nUMIperCBmulti;
 
     vector<uint32> countCellGeneUMI;//sparsified matrix for the counts, each entry is: geneID count1 count2 ... countNcounts
-    vector<uint32> countCellGeneUMIindex;//index of CBs in the count matrix
+    vector<uint64> countCellGeneUMIindex;//index of CBs in the count matrix
     uint32 countMatStride; //number of counts per entry in the count matrix
     
     struct {
         vector<double> m;
-        vector<uint32> i;
+        vector<uint64> i;
         uint32 s;
     } countMatMult;
     

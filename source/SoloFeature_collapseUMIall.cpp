@@ -177,7 +177,7 @@ void SoloFeature::collapseUMIperCB(uint32 iCB, vector<uint32> &umiArray, vector<
         
         {//check any count>0 and finalize record for this gene
             uint32 totcount=0;
-            for (uint32 ii=countCellGeneUMIindex[iCB+1]+1; ii<countCellGeneUMIindex[iCB+1]+countMatStride; ii++) {
+            for (uint64 ii=countCellGeneUMIindex[iCB+1]+1; ii<countCellGeneUMIindex[iCB+1]+countMatStride; ii++) {
                 totcount += countCellGeneUMI[ii];
             };
             if (totcount>0) {//at least one umiDedup type is non-0
@@ -374,7 +374,7 @@ void SoloFeature::collapseUMIperCB(uint32 iCB, vector<uint32> &umiArray, vector<
             for (uint32 indDedup=0; indDedup < pSolo.umiDedup.yes.N; indDedup++) {
                 vector<double> gEu(genesM.size(), 0);
                 {//collect unique gene counts
-                    for (uint32 igm=countCellGeneUMIindex[iCB]; igm<countCellGeneUMIindex[iCB+1]; igm+=countMatStride) {
+                    for (uint64 igm=countCellGeneUMIindex[iCB]; igm<countCellGeneUMIindex[iCB+1]; igm+=countMatStride) {
                         uint32 g1 = countCellGeneUMI[igm];
                         if (genesM.count(g1)>0)
                             gEu[genesM[g1]]=(double)countCellGeneUMI[igm+1+indDedup];
@@ -406,7 +406,7 @@ void SoloFeature::collapseUMIperCB(uint32 iCB, vector<uint32> &umiArray, vector<
             for (uint32 indDedup=0; indDedup < pSolo.umiDedup.yes.N; indDedup++) {
                 vector<double> gEu(genesM.size(), 0);
                 {//collect unique gene counts
-                    for (uint32 igm=countCellGeneUMIindex[iCB]; igm<countCellGeneUMIindex[iCB+1]; igm+=countMatStride) {
+                    for (uint64 igm=countCellGeneUMIindex[iCB]; igm<countCellGeneUMIindex[iCB+1]; igm+=countMatStride) {
                         uint32 g1 = countCellGeneUMI[igm];
                         if (genesM.count(g1)>0)
                             gEu[genesM[g1]]=(double)countCellGeneUMI[igm+1+indDedup];
@@ -439,7 +439,7 @@ void SoloFeature::collapseUMIperCB(uint32 iCB, vector<uint32> &umiArray, vector<
             for (uint32 indDedup=0; indDedup < pSolo.umiDedup.yes.N; indDedup++) {
                 vector<double> gEu(genesM.size(), 0);
                 {//collect unique gene counts
-                    for (uint32 igm=countCellGeneUMIindex[iCB]; igm<countCellGeneUMIindex[iCB+1]; igm+=countMatStride) {
+                    for (uint64 igm=countCellGeneUMIindex[iCB]; igm<countCellGeneUMIindex[iCB+1]; igm+=countMatStride) {
                         uint32 g1 = countCellGeneUMI[igm];
                         if (genesM.count(g1)>0)
                             gEu[genesM[g1]]=(double)countCellGeneUMI[igm+1+indDedup];
@@ -514,7 +514,7 @@ void SoloFeature::collapseUMIperCB(uint32 iCB, vector<uint32> &umiArray, vector<
                 countMatMult.m[countMatMult.i[iCB+1] + 0] = gm.first;
                     
                 for (uint32 indDedup=0; indDedup < pSolo.umiDedup.yes.N; indDedup++) {
-                    uint32 ind1 = countMatMult.i[iCB+1] + indDedup;
+                    uint64 ind1 = countMatMult.i[iCB+1] + indDedup;
                     
                     if (pSolo.multiMap.yes.Uniform)
                         countMatMult.m[ind1 + pSolo.multiMap.countInd.Uniform] = gEuniform[gm.second];
