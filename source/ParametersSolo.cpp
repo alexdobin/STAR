@@ -51,7 +51,7 @@ void ParametersSolo::initialize(Parameters *pPin)
         if (   pP->outSAMattrPresent.CR  || pP->outSAMattrPresent.CY  || pP->outSAMattrPresent.UR 
             || pP->outSAMattrPresent.UY  || pP->outSAMattrPresent.CB  || pP->outSAMattrPresent.UB
             || pP->outSAMattrPresent.sS  || pP->outSAMattrPresent.sQ  || pP->outSAMattrPresent.sM
-            || pP->outSAMattrPresent.sF
+            || pP->outSAMattrPresent.sF  || pP->outSAMattrPresent.sG
            ) {
             ostringstream errOut;
             errOut <<"EXITING because of FATAL INPUT ERROR: --outSAMattributes contains CR/CY/UR/UY/CB/UB tags which are not allowed for --soloType " << typeStr <<'\n';
@@ -238,6 +238,9 @@ void ParametersSolo::initialize(Parameters *pPin)
                 features.push_back(ii);
                 if (featureFirst == -1)
                     featureFirst = ii; //recored the first feature on the list
+                if (   ii==SoloFeatureTypes::Gene || ii==SoloFeatureTypes::GeneFull || ii==SoloFeatureTypes::GeneFull_ExonOverIntron
+                    || ii==SoloFeatureTypes::GeneFull_Ex50pAS || ii==SoloFeatureTypes::GeneFull_Ex50pAS_Ext100)
+                    featuresGene.push_back(ii);
                 break;
             };
         };
@@ -259,6 +262,12 @@ void ParametersSolo::initialize(Parameters *pPin)
         exitWithError(errOut.str(),std::cerr, pP->inOut->logMain, EXIT_CODE_PARAMETER, *pP);
     };
 
+    if (pP->outSAMattrPresent.sG && featuresGene.empty()) {
+        exitWithError("EXITING because of fatal PARAMETERS error: sG attribute in --outSAMattributes requires at least one of the gene features in --soloFeatures\n"
+                      "SOLUTION: add Gene AND/OR GeneFull AND/OR GeneFull_ExonOverIntron AND/OR GeneFull_Ex50pAS AND/OR GeneFull_Ex50pAS_Ext100 to --soloFeatures, or remove sG from --outSAMattributes\n",
+                      std::cerr, pP->inOut->logMain, EXIT_CODE_PARAMETER, *pP);
+    };
+
     if (featureYes[SoloFeatureTypes::Velocyto] && type==SoloTypes::SmartSeq) {
         string errOut = "EXITING because of fatal PARAMETERS error: --soloFeatures Velocyto is presently not compatible with --soloType SmartSeq .\n";
         errOut       += "SOLUTION: re-run without --soloFeatures Velocyto .";
@@ -277,6 +286,12 @@ void ParametersSolo::initialize(Parameters *pPin)
     };
     if (featureYes[SoloFeatureTypes::GeneFull_Ex50pAS]) {
         pP->quant.geneFull_Ex50pAS.yes = true;
+        pP->quant.yes = true;
+        if (!featureYes[SoloFeatureTypes::Gene]) 
+            pP->quant.gene.yes=false; //if GeneFull is requested, but Gene is not, turn it off - it could have been turned on because of GX/GN attributes
+    };
+    if (featureYes[SoloFeatureTypes::GeneFull_Ex50pAS_Ext100]) {
+        pP->quant.geneFull_Ex50pAS_Ext100.yes = true;
         pP->quant.yes = true;
         if (!featureYes[SoloFeatureTypes::Gene]) 
             pP->quant.gene.yes=false; //if GeneFull is requested, but Gene is not, turn it off - it could have been turned on because of GX/GN attributes
@@ -447,12 +462,13 @@ void ParametersSolo::initialize(Parameters *pPin)
     samAttrFeature = featureFirst;
     if (samAttrYes){//pSolo.samAttrFeature=0 by default, so need to check samAttrYes
         if (   featureFirst == SoloFeatureTypes::Gene || featureFirst == SoloFeatureTypes::GeneFull ||
-               featureFirst == SoloFeatureTypes::GeneFull_Ex50pAS || featureFirst == SoloFeatureTypes::GeneFull_ExonOverIntron ) {
+               featureFirst == SoloFeatureTypes::GeneFull_Ex50pAS || featureFirst == SoloFeatureTypes::GeneFull_Ex50pAS_Ext100 ||
+               featureFirst == SoloFeatureTypes::GeneFull_ExonOverIntron ) {
             //all good
         } else {
             ostringstream errOut;
-            errOut << "EXITING because of fatal PARAMETERS error: CB and/or UB attributes in --outSAMattributes require --soloFeatures Gene OR/AND GeneFull OR/AND GeneFull_Ex50pAS.\n";
-            errOut << "SOLUTION: re-run STAR adding Gene AND/OR GeneFull OR/AND GeneFull_Ex50pAS OR/AND GeneFull_ExonOverIntron to --soloFeatures\n";
+            errOut << "EXITING because of fatal PARAMETERS error: CB and/or UB attributes in --outSAMattributes require --soloFeatures Gene OR/AND GeneFull OR/AND GeneFull_Ex50pAS OR/AND GeneFull_Ex50pAS_Ext100.\n";
+            errOut << "SOLUTION: re-run STAR adding Gene AND/OR GeneFull OR/AND GeneFull_Ex50pAS OR/AND GeneFull_Ex50pAS_Ext100 OR/AND GeneFull_ExonOverIntron to --soloFeatures\n";
             exitWithError(errOut.str(),std::cerr, pP->inOut->logMain, EXIT_CODE_PARAMETER, *pP);
         };
         readInfoYes[samAttrFeature]=true;
@@ -512,6 +528,7 @@ void ParametersSolo::initialize(Parameters *pPin)
         readIndexYes[SoloFeatureTypes::Gene]=true;
         readIndexYes[SoloFeatureTypes::GeneFull]=true;
         readIndexYes[SoloFeatureTypes::GeneFull_Ex50pAS]=true;
+        readIndexYes[SoloFeatureTypes::GeneFull_Ex50pAS_Ext100]=true;
         readIndexYes[SoloFeatureTypes::GeneFull_ExonOverIntron]=true;
     };
 

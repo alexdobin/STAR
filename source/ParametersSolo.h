@@ -115,6 +115,7 @@ public:
     //features
     vector<string> featureIn;//string of requested features
     vector<uint32> features;
+    vector<uint32> featuresGene; //gene features in the order of the --soloFeatures list, for the sG attribute
     uint32 nFeatures;//=features.size(), number of requested features
     int featuresThreadN; //--soloFeaturesThreadN: number of features counted at the same time
     

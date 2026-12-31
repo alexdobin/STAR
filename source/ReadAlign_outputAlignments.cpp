@@ -322,6 +322,10 @@ void ReadAlign::alignedAnnotation()
     };
     //solo-GeneFull_Ex50pAS
     if ( P.quant.geneFull_Ex50pAS.yes ) {
-        chunkTr->alignExonOverlap(nTr, trMult, P.pSolo.strand, readAnnot.annotFeatures[SoloFeatureTypes::GeneFull_Ex50pAS]);
+        chunkTr->alignExonOverlap(nTr, trMult, P.pSolo.strand, 0, readAnnot.annotFeatures[SoloFeatureTypes::GeneFull_Ex50pAS]);
     };    
+    //solo-GeneFull_Ex50pAS_Ext100
+    if ( P.quant.geneFull_Ex50pAS_Ext100.yes ) {
+        chunkTr->alignExonOverlap(nTr, trMult, P.pSolo.strand, 100, readAnnot.annotFeatures[SoloFeatureTypes::GeneFull_Ex50pAS_Ext100]);
+    };
 };

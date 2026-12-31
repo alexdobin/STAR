@@ -27,6 +27,7 @@ void twoPassRunPass1(Parameters &P, Genome &genomeMain, Transcriptome *transcrip
     P1.quant.trSAM.yes=false;
     P1.quant.trSAM.bamYes=false;
     P1.quant.geneFull.yes=false;
+    P1.quant.geneFull_Ex50pAS_Ext100.yes=false;
     P1.quant.geCount.yes=false;
     P1.quant.gene.yes=false;
 

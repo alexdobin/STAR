@@ -455,6 +455,19 @@ int ReadAlign::alignBAM(Transcript const &trOut, uint nTrOut, uint iTrOut, uint 
                         };
                         break;
 
+                    case ATTR_sG:
+                        {//gene counted by each gene feature for this read, the same for all its aligns
+                            string algenes;
+                            for (auto &ff: P.pSolo.featuresGene) {
+                                auto &fSet = readAnnot.annotFeatures[ff].fSet;
+                                if (!algenes.empty())
+                                    algenes += ",";
+                                algenes += (alignType==-1 && fSet.size()==1) ? chunkTr->geID[*fSet.begin()] : "-"; //chimeric aligns (alignType<=-10) are not annotated and not counted
+                            };
+                            attrN+=bamAttrArrayWrite(algenes,"sG",attrOutArray+attrN);
+                        };
+                        break;
+
                     case ATTR_sM:
                         attrN+=bamAttrArrayWrite(soloRead->readBar->cbMatch,"sM",attrOutArray+attrN);
                         break;

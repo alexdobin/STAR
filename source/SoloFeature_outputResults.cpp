@@ -27,6 +27,7 @@ void SoloFeature::outputResults(bool cellFilterYes, string outputPrefixMat)
         case SoloFeatureTypes::Gene :
         case SoloFeatureTypes::GeneFull :
         case SoloFeatureTypes::GeneFull_Ex50pAS :
+        case SoloFeatureTypes::GeneFull_Ex50pAS_Ext100 :
         case SoloFeatureTypes::GeneFull_ExonOverIntron :
         case SoloFeatureTypes::Velocyto :
         case SoloFeatureTypes::VelocytoSimple :
@@ -134,7 +135,8 @@ void SoloFeature::outputResults(bool cellFilterYes, string outputPrefixMat)
     //////////////////////////////////////////// output unique+multimappers
     if (pSolo.multiMap.yes.multi && !cellFilterYes
         && (featureType == SoloFeatureTypes::Gene || featureType == SoloFeatureTypes::GeneFull
-         || featureType == SoloFeatureTypes::GeneFull_ExonOverIntron || featureType == SoloFeatureTypes::GeneFull_Ex50pAS) ) {
+         || featureType == SoloFeatureTypes::GeneFull_ExonOverIntron || featureType == SoloFeatureTypes::GeneFull_Ex50pAS
+         || featureType == SoloFeatureTypes::GeneFull_Ex50pAS_Ext100) ) {
                           //skipping unique
         nUMIperCBmulti.resize(nCB);
         nGenePerCBmulti.resize(nCB);
