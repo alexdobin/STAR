@@ -3,6 +3,7 @@
 #include "TimeFunctions.h"
 #include "SequenceFuns.h"
 #include "systemFunctions.h"
+#include "ErrorWarning.h"
 
 void SoloFeature::countCBgeneUMI()
 {    
@@ -16,7 +17,7 @@ void SoloFeature::countCBgeneUMI()
             readIndex64=true;
             rguStride=4;
             time(&rawTime);
-            P.inOut->logMain << timeMonthDayTime(rawTime) << " ... nReadsInput >= 2^32: Solo read index will be stored in 64 bits" <<endl;
+            *logOut << timeMonthDayTime(rawTime) << " ... nReadsInput >= 2^32: Solo read index will be stored in 64 bits" <<endl;
         };
     };
 
@@ -33,8 +34,14 @@ void SoloFeature::countCBgeneUMI()
     rCBp[0]=rGeneUMI;
     rCBpa[0]=rGeneUMI;
     nCB=0;//will count it again below
+    const uint32 nReadPerCBlimit=((uint32)-1)/max(rguStride,(uint32)umiArrayStride)-1; //the records of one CB are indexed with uint32; -1: the index must not wrap after the last record
     for (uint32 ii=0; ii<pSolo.cbWLsize; ii++) {
         if (readFeatSum->cbReadCount[ii]>0) {
+            if (readFeatSum->cbReadCount[ii]>nReadPerCBlimit)
+                exitWithError("EXITING because of fatal INPUT ERROR: cell barcode " + pSolo.cbWLstr[ii] + " has " + to_string(readFeatSum->cbReadCount[ii])
+                              + " " + SoloFeatureTypes::Names[featureType] + " records, the maximum for one cell barcode is " + to_string(nReadPerCBlimit) + "\n"
+                              + "SOLUTION: check the barcode reads: one cell barcode should not have such a large part of the reads\n",
+                              std::cerr, P.inOut->logMain, EXIT_CODE_INPUT_FILES, P);
             rCBp[nCB+1] = rCBp[nCB] + rguStride*readFeatSum->cbReadCount[ii];
             ++nCB;
         };
