@@ -21,6 +21,13 @@ void SoloFeature::countCBgeneUMI()
         };
     };
 
+    //before the large arrays are allocated
+    const uint32 nReadPerCBlimit=((uint32)-1)/max(rguStride,(uint32)umiArrayStride)-1; //the records of one CB are indexed with uint32; -1: the index must not wrap after the last record
+    for (uint32 ii=0; ii<pSolo.cbWLsize; ii++) {
+        if (readFeatSum->cbReadCount[ii]>nReadPerCBlimit)
+            exitTooManyRecordsCB(ii, nReadPerCBlimit);
+    };
+
     if (pSolo.readInfoYes[featureType]) {
         readInfo.resize(nReadsInput,{(uint64)-1,(uint32)-1});
         time(&rawTime);
@@ -34,11 +41,8 @@ void SoloFeature::countCBgeneUMI()
     rCBp[0]=rGeneUMI;
     rCBpa[0]=rGeneUMI;
     nCB=0;//will count it again below
-    const uint32 nReadPerCBlimit=((uint32)-1)/max(rguStride,(uint32)umiArrayStride)-1; //the records of one CB are indexed with uint32; -1: the index must not wrap after the last record
     for (uint32 ii=0; ii<pSolo.cbWLsize; ii++) {
         if (readFeatSum->cbReadCount[ii]>0) {
-            if (readFeatSum->cbReadCount[ii]>nReadPerCBlimit)
-                exitTooManyRecordsCB(ii, nReadPerCBlimit);
             rCBp[nCB+1] = rCBp[nCB] + rguStride*readFeatSum->cbReadCount[ii];
             ++nCB;
         };
