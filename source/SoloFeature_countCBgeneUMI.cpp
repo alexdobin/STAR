@@ -3,14 +3,30 @@
 #include "TimeFunctions.h"
 #include "SequenceFuns.h"
 #include "systemFunctions.h"
+#include "ErrorWarning.h"
 
 void SoloFeature::countCBgeneUMI()
 {    
     time_t rawTime;
     
     rguStride=2;
-    if (pSolo.readIndexYes[featureType])
+    readIndex64=false;
+    if (pSolo.readIndexYes[featureType]) {
         rguStride=3; //to keep readI column
+        if (nReadsInput > (uint64)(uint32)-1) {//read index does not fit into uint32: keep its high 32 bits in the 4th column
+            readIndex64=true;
+            rguStride=4;
+            time(&rawTime);
+            *logOut << timeMonthDayTime(rawTime) << " ... nReadsInput >= 2^32: Solo read index will be stored in 64 bits" <<endl;
+        };
+    };
+
+    //before the large arrays are allocated
+    const uint32 nReadPerCBlimit=((uint32)-1)/max(rguStride,(uint32)umiArrayStride)-1; //the records of one CB are indexed with uint32; -1: the index must not wrap after the last record
+    for (uint32 ii=0; ii<pSolo.cbWLsize; ii++) {
+        if (readFeatSum->cbReadCount[ii]>nReadPerCBlimit)
+            exitTooManyRecordsCB(ii, nReadPerCBlimit);
+    };
 
     if (pSolo.readInfoYes[featureType]) {
         readInfo.resize(nReadsInput,{(uint64)-1,(uint32)-1});

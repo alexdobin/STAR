@@ -30,11 +30,11 @@ void SoloReadFeature::addCounts(const SoloReadFeature &rfIn)
 {
     if (pSolo.cbWLyes) {//WL
         for (uint32 ii=0; ii<pSolo.cbWLsize; ii++) {
-            cbReadCount[ii] += rfIn.cbReadCount[ii];
+            addReadCount(cbReadCount[ii], rfIn.cbReadCount[ii], maxReadCountCB);
         };
     } else {
         for (auto ii=rfIn.cbReadCountMap.cbegin(); ii!=rfIn.cbReadCountMap.cend(); ++ii) {
-            cbReadCountMap[ii->first] += ii->second;
+            addReadCount(cbReadCountMap[ii->first], ii->second, maxReadCountCB);
         };
     };
     

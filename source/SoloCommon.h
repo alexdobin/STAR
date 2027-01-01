@@ -16,12 +16,20 @@ typedef struct{
 
 typedef uint32 uintUMI;
 typedef uint64 uintCB;
-typedef uint32 uintRead;
+typedef uint64 uintRead;
 
 #define uintUMIbits 32
 #define velocytoTypeGeneBits 4
 #define velocytoTypeGeneBitShift 28
 #define geneMultMark (((uint32)1)<<31)
+
+//numbers of reads (records) per cell barcode are kept in uint32: a count stops at maxCount instead of wrapping
+inline void addReadCount(uint32 &count, const uint64 add, const uint32 maxCount)
+{
+    count = (uint32) min((uint64)count+add, (uint64)maxCount);
+};
+#define maxReadCountCB ((uint32)-1)        //SoloFeature::sumThreads stops at a CB with this many records
+#define maxReadCountCBexact ((uint32)-2)   //leaves room for the pseudocount
 
 class SoloReadFlagClass
 {

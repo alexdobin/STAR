@@ -93,7 +93,7 @@ void SoloFeature::loadRawMatrix()
     //count number of detected cell
     nCB=0;
     uint32 ciprev=(uint32) -1;
-    for (uint32 ii=0; ii<nTot; ii++) {
+    for (uint64 ii=0; ii<nTot; ii++) {
         uint32 ci1=countCellGeneUMI[ii*countMatStride+1];
         if (ci1!=ciprev) {//new cell
             ciprev=ci1;
@@ -109,7 +109,7 @@ void SoloFeature::loadRawMatrix()
     
     nCB=(uint32) -1;
     ciprev=(uint32) -1;
-    for (uint32 ii=0; ii<nTot; ii++) {
+    for (uint64 ii=0; ii<nTot; ii++) {
         uint32 ci1 = countCellGeneUMI[ii*countMatStride+1];
         if (ci1 != ciprev) {//new cell
             ciprev = ci1;

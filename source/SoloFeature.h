@@ -27,7 +27,12 @@ private:
     static const uint32 umiArrayStride=3;
     enum {rguG, rguU, rguR};
     uint32 rguStride;
-    
+    bool readIndex64; //read index does not fit into uint32 (nReadsInput>=2^32): its high 32 bits are stored in the rguR+1 column
+    uint64 rguReadIndex(const uint32 *rgu) const
+    {//read index of the rGeneUMI record rgu
+        return readIndex64 ? ( (uint64)rgu[rguR] | ((uint64)rgu[rguR+1] << 32) ) : (uint64)rgu[rguR];
+    };
+
 public:
     ParametersSolo &pSolo;
     ostream *logOut; //Log.out stream of this feature: &P.inOut->logMain, or &logBuffer while features are counted at the same time
@@ -57,12 +62,12 @@ public:
     vector<double> nUMIperCBmulti;
 
     vector<uint32> countCellGeneUMI;//sparsified matrix for the counts, each entry is: geneID count1 count2 ... countNcounts
-    vector<uint32> countCellGeneUMIindex;//index of CBs in the count matrix
+    vector<uint64> countCellGeneUMIindex;//index of CBs in the count matrix
     uint32 countMatStride; //number of counts per entry in the count matrix
     
     struct {
         vector<double> m;
-        vector<uint32> i;
+        vector<uint64> i;
         uint32 s;
     } countMatMult;
     
@@ -86,6 +91,7 @@ public:
     void clearLarge(); //clear large vectors
     void processRecords();
     void sumThreads();
+    void exitTooManyRecordsCB(const uint32 iWL, const uint32 maxRecords);
     void countSmartSeq();
     void countCBgeneUMI();
     void countVelocyto();
