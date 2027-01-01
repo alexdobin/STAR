@@ -97,7 +97,7 @@ void SoloReadBarcode::addStats(const int32 cbMatch1)
        
     switch (cbMatch1) {
         case 0://exact matches
-            cbReadCountExact[cbMatchInd[0]]++;//note that this simply counts reads per exact CB, no checks of genes or UMIs
+            addReadCount(cbReadCountExact[cbMatchInd[0]], 1, maxReadCountCBexact);//note that this simply counts reads per exact CB, no checks of genes or UMIs
             stats.V[stats.yesWLmatchExact]++;
             break;
         case 1: //one WL match counted here, but they may still get rejected in SoloReadFeature_inputRecords.cpp
@@ -299,7 +299,7 @@ void SoloReadBarcode::getCBandUMI(char **readSeq, char **readQual, uint64 *readL
             // this is what CR does - will not use it to avoid differences with / 2.7.6a
             // this affects <10 reads raw, only 1 UMI count filtered
             if (cbMatch==0)
-                cbReadCountExact[cbMatchInd[0]]++; //still need to count it as exact before return, even if UMI is not good
+                addReadCount(cbReadCountExact[cbMatchInd[0]], 1, maxReadCountCBexact); //still need to count it as exact before return, even if UMI is not good
             #endif
             cbMatch=umiCheck;
             cbMatchString="";

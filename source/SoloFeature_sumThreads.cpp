@@ -52,7 +52,7 @@ void SoloFeature::sumThreads()
         //pseudocounts
         if (pSolo.CBmatchWL.mm1_multi_pc) {
             for (uint32 ii=0; ii<pSolo.cbWLsize; ii++) {
-                readBarSum->cbReadCountExact[ii]++;//add one to exact counts
+                addReadCount(readBarSum->cbReadCountExact[ii], 1, maxReadCountCB);//add one to exact counts
             };
         };
     };
@@ -72,7 +72,7 @@ void SoloFeature::sumThreads()
                 line1stream >> cb1;
                 //if (cb1>readFeatSum->cbReadCount.size())
                 //    continue;//this should not happen!
-                readFeatSum->cbReadCount[cb1]++;
+                addReadCount(readFeatSum->cbReadCount[cb1], 1, maxReadCountCB);
             };
         };
     };    

@@ -27,7 +27,7 @@ void SoloReadBarcode::addCounts(const SoloReadBarcode &rfIn)
 {
     if (pSolo.cbWLyes) {
         for (uint32 ii=0; ii<pSolo.cbWLsize; ii++) {
-            cbReadCountExact[ii] = (uint32) min((uint64)cbReadCountExact[ii]+rfIn.cbReadCountExact[ii], (uint64)(uint32)-2); //no wrap, also not when a pseudocount is added
+            addReadCount(cbReadCountExact[ii], rfIn.cbReadCountExact[ii], maxReadCountCBexact);
         };
     };
         

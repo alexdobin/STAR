@@ -4,6 +4,7 @@
 #include "IncludeDefine.h"
 #include "Parameters.h"
 #include "SoloReadBarcodeStats.h"
+#include "SoloCommon.h"
 
 class SoloReadBarcode {
 private:

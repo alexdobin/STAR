@@ -195,9 +195,9 @@ void SoloReadFeature::record(SoloReadBarcode &soloBar, uint nTr, Transcript **al
     
     if (pSolo.cbWLyes) {//WL
         for (auto &cbi : soloBar.cbMatchInd)
-            cbReadCount[cbi] += nFeat;
+            addReadCount(cbReadCount[cbi], nFeat, maxReadCountCB);
     } else {//no WL
-        cbReadCountMap[soloBar.cbMatchInd[0]] += nFeat;
+        addReadCount(cbReadCountMap[soloBar.cbMatchInd[0]], nFeat, maxReadCountCB);
     };
     
     /*//if we wanted to record all barcodes, even those without features

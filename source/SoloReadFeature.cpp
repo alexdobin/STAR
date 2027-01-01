@@ -30,11 +30,11 @@ void SoloReadFeature::addCounts(const SoloReadFeature &rfIn)
 {
     if (pSolo.cbWLyes) {//WL
         for (uint32 ii=0; ii<pSolo.cbWLsize; ii++) {
-            cbReadCount[ii] = (uint32) min((uint64)cbReadCount[ii]+rfIn.cbReadCount[ii], (uint64)(uint32)-1); //no wrap: SoloFeature::countCBgeneUMI stops at a CB with too many records
+            addReadCount(cbReadCount[ii], rfIn.cbReadCount[ii], maxReadCountCB);
         };
     } else {
         for (auto ii=rfIn.cbReadCountMap.cbegin(); ii!=rfIn.cbReadCountMap.cend(); ++ii) {
-            cbReadCountMap[ii->first] += ii->second;
+            addReadCount(cbReadCountMap[ii->first], ii->second, maxReadCountCB);
         };
     };
     
