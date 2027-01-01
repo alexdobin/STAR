@@ -91,6 +91,7 @@ public:
     void clearLarge(); //clear large vectors
     void processRecords();
     void sumThreads();
+    void exitTooManyRecordsCB(const uint32 iWL, const uint32 maxRecords);
     void countSmartSeq();
     void countCBgeneUMI();
     void countVelocyto();

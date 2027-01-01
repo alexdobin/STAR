@@ -28,7 +28,7 @@ inline void addReadCount(uint32 &count, const uint64 add, const uint32 maxCount)
 {
     count = (uint32) min((uint64)count+add, (uint64)maxCount);
 };
-#define maxReadCountCB ((uint32)-1)        //SoloFeature::countCBgeneUMI stops at a CB with too many records
+#define maxReadCountCB ((uint32)-1)        //SoloFeature::sumThreads stops at a CB with this many records
 #define maxReadCountCBexact ((uint32)-2)   //leaves room for the pseudocount
 
 class SoloReadFlagClass

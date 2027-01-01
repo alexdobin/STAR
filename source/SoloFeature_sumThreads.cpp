@@ -4,6 +4,7 @@
 #include "SequenceFuns.h"
 #include "Stats.h"
 #include "GlobalVariables.h"
+#include "ErrorWarning.h"
 
 void SoloFeature::sumThreads()
 {   
@@ -81,6 +82,8 @@ void SoloFeature::sumThreads()
     nCB=0;nReadsMapped=0;
     for (uint32 ii=0; ii<pSolo.cbWLsize; ii++) {
         if (readFeatSum->cbReadCount[ii]>0) {
+            if (readFeatSum->cbReadCount[ii]==maxReadCountCB) //the count stopped at its maximum, the true number is not known
+                exitTooManyRecordsCB(ii, maxReadCountCB-1);
             nCB++;
             nReadsMapped += readFeatSum->cbReadCount[ii];
         };
@@ -98,4 +101,13 @@ void SoloFeature::sumThreads()
     };
     
 };
-    
+
+void SoloFeature::exitTooManyRecordsCB(const uint32 iWL, const uint32 maxRecords)
+{
+    const uint32 nRecords=readFeatSum->cbReadCount[iWL];
+    exitWithError("EXITING because of fatal INPUT ERROR: cell barcode " + pSolo.cbWLstr[iWL] + " has " + to_string(nRecords)
+                  + (nRecords==maxReadCountCB ? " or more " : " ") + SoloFeatureTypes::Names[featureType]
+                  + " records, the maximum for one cell barcode is " + to_string(maxRecords) + "\n"
+                  + "SOLUTION: check the barcode reads: one cell barcode should not have such a large part of the reads\n",
+                  std::cerr, P.inOut->logMain, EXIT_CODE_INPUT_FILES, P);
+};

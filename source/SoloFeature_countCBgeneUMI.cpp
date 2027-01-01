@@ -38,10 +38,7 @@ void SoloFeature::countCBgeneUMI()
     for (uint32 ii=0; ii<pSolo.cbWLsize; ii++) {
         if (readFeatSum->cbReadCount[ii]>0) {
             if (readFeatSum->cbReadCount[ii]>nReadPerCBlimit)
-                exitWithError("EXITING because of fatal INPUT ERROR: cell barcode " + pSolo.cbWLstr[ii] + " has " + to_string(readFeatSum->cbReadCount[ii])
-                              + " " + SoloFeatureTypes::Names[featureType] + " records, the maximum for one cell barcode is " + to_string(nReadPerCBlimit) + "\n"
-                              + "SOLUTION: check the barcode reads: one cell barcode should not have such a large part of the reads\n",
-                              std::cerr, P.inOut->logMain, EXIT_CODE_INPUT_FILES, P);
+                exitTooManyRecordsCB(ii, nReadPerCBlimit);
             rCBp[nCB+1] = rCBp[nCB] + rguStride*readFeatSum->cbReadCount[ii];
             ++nCB;
         };
