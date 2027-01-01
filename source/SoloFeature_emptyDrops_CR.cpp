@@ -67,11 +67,10 @@ void SoloFeature::emptyDrops_CR()
         return;
     };
     ambCountFreq[0] -= (featuresNumber-featDetN); //subtract genes that were not detected in *any* cells
-    uint64 maxFreq = ambCountFreq.rbegin()->first;
     
     ///////////////////////////////////////////////////////////////////////
     //SGT
-    vector<double> ambCountFreqSGT(maxFreq+1);//up to max frequency
+    map<uint64,double> ambCountFreqSGT;//only for 0 and the observed counts: each estimate is a search through the counts, and the largest count can be > 1e8
     {//SGT estimate of ambient profile
         SGT<uint64> sgt; //sums the counts of all genes over all empty cells
         for (auto &cf: ambCountFreq) {
@@ -84,8 +83,8 @@ void SoloFeature::emptyDrops_CR()
             return;
         };
 
-        for (uint64 freq=0; freq<=maxFreq; freq++) {
-            sgt.estimate(freq, ambCountFreqSGT[freq]);
+        for (auto &cf: ambCountFreq) {//this includes 0
+            sgt.estimate(cf.first, ambCountFreqSGT[cf.first]);
         };
         ambCountFreqSGT[0] /= ambCountFreq[0]; //divide freq=0 probability equally among all undetected genes in ambient profile
     };
